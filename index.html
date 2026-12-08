@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IronLog — Weight & Gym PR Tracker</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(10px);
+    }
+    .tab-btn[aria-selected="true"] {
+      background-color: #3b82f6;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+    }
+    .tab-btn[aria-selected="false"] {
+      color: #94a3b8;
+    }
+    .tab-btn[aria-selected="false"]:hover {
+      color: #f8fafc;
+      background-color: rgba(51, 65, 85, 0.6);
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.8);
+      cursor: pointer;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-blue-500/30 selection:text-blue-200">
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-900/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-600/30">
+          <i data-lucide="dumbbell" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-bold tracking-tight text-white sm:text-lg">IronLog</h1>
+          <p class="text-xs text-slate-400">Body Weight &amp; Gym PR Tracker</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Streak Pill -->
+        <div id="header-streak-pill" class="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-300" title="Weekly Gym Streak">
+          <i data-lucide="flame" class="h-3.5 w-3.5 text-amber-400"></i>
+          <span id="header-streak-text">0w streak</span>
+        </div>
+
+        <!-- Unit Toggle -->
+        <div class="flex items-center rounded-lg border border-slate-700 bg-slate-800 p-0.5 text-xs font-semibold">
+          <button id="unit-lbs-btn" type="button" class="rounded-md px-2.5 py-1 transition">lbs</button>
+          <button id="unit-kg-btn" type="button" class="rounded-md px-2.5 py-1 transition">kg</button>
+        </div>
+
+        <!-- Export / Import / Clear -->
+        <button id="export-csv-btn" type="button" title="Export CSV" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700">
+          <i data-lucide="download" class="h-3.5 w-3.5"></i>
+          <span class="hidden sm:inline">Export CSV</span>
+        </button>
+        <button id="export-json-btn" type="button" title="Backup JSON" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700">
+          <i data-lucide="save" class="h-3.5 w-3.5"></i>
+          <span class="hidden sm:inline">Backup</span>
+        </button>
+        <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700" title="Restore JSON Backup">
+          <i data-lucide="upload" class="h-3.5 w-3.5"></i>
+          <span class="hidden sm:inline">Restore</span>
+          <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+        <button id="reset-data-btn" type="button" title="Clear or Reset Data" class="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20">
+          <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+          <span class="hidden sm:inline">Clear</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
+    <!-- Sample Data Banner -->
+    <div id="sample-banner" class="hidden flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+      <div class="flex items-center gap-2.5">
+        <i data-lucide="sparkles" class="h-4 w-4 shrink-0 text-amber-400"></i>
+        <span>Showing sample workout &amp; weight entries so you can explore the charts and PR board. Log your own or clear them anytime.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="clear-sample-btn" type="button" class="rounded-lg bg-amber-500/20 px-3 py-1 text-xs font-semibold text-amber-100 transition hover:bg-amber-500/30">Clear Sample Data</button>
+        <button id="dismiss-sample-btn" type="button" class="rounded-lg px-2 py-1 text-xs text-amber-300 hover:text-white">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- KPI Summary Strip -->
+    <section class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div class="glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-400">
+          <span>Current Weight</span>
+          <i data-lucide="scale" class="h-4 w-4 text-blue-400"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-weight" class="text-2xl font-bold text-white">--</span>
+          <span id="kpi-weight-delta" class="text-xs font-medium text-slate-400"></span>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-400">
+          <span>Workouts Logged</span>
+          <i data-lucide="calendar-check" class="h-4 w-4 text-emerald-400"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-workouts" class="text-2xl font-bold text-white">0</span>
+          <span id="kpi-sets" class="text-xs text-slate-400">0 sets</span>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-400">
+          <span>Exercises with PRs</span>
+          <i data-lucide="trophy" class="h-4 w-4 text-amber-400"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-prs" class="text-2xl font-bold text-white">0</span>
+          <span id="kpi-top-lift" class="truncate text-xs text-slate-400"></span>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-400">
+          <span>Total Volume</span>
+          <i data-lucide="flame" class="h-4 w-4 text-purple-400"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-volume" class="text-2xl font-bold text-white">0</span>
+          <span class="text-xs text-slate-400">all-time</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex items-center gap-1.5 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/80 p-1.5" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-tab="workouts" class="tab-btn inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition">
+        <i data-lucide="clipboard-list" class="h-4 w-4"></i>
+        Workout Log
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-tab="prs" class="tab-btn inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition">
+        <i data-lucide="trophy" class="h-4 w-4"></i>
+        PR Board
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-tab="weight" class="tab-btn inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition">
+        <i data-lucide="trending-down" class="h-4 w-4"></i>
+        Body Weight
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-tab="analytics" class="tab-btn inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition">
+        <i data-lucide="bar-chart-3" class="h-4 w-4"></i>
+        Volume &amp; Tools
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-tab="goals" class="tab-btn inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition">
+        <i data-lucide="target" class="h-4 w-4"></i>
+        Streaks &amp; Goals
+      </button>
+    </nav>
+
+    <!-- TAB 1: WORKOUT LOG -->
+    <section id="panel-workouts" class="tab-panel grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Left Column: Presets + Log Workout Form -->
+      <div class="space-y-5 lg:col-span-5">
+        <!-- Custom Workout Presets -->
+        <div class="glass-card rounded-2xl p-5">
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">Workout Presets</h2>
+              <p class="text-xs text-slate-400">One-tap routines for your saved workouts</p>
+            </div>
+            <button id="open-preset-modal-btn" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600/20 border border-blue-500/30 px-3 py-1.5 text-xs font-semibold text-blue-300 transition hover:bg-blue-600/30">
+              <i data-lucide="plus" class="h-3.5 w-3.5"></i>
+              New Preset
+            </button>
+          </div>
+          <div id="presets-list" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Log Workout Form -->
+        <div class="glass-card rounded-2xl p-5">
+        <div class="mb-4 flex items-center justify-between">
+          <h2 class="text-base font-bold text-white">Log Exercise</h2>
+          <span class="rounded-full bg-blue-500/15 px-2.5 py-0.5 text-xs font-medium text-blue-300">Auto-PR Detection</span>
+        </div>
+
+        <form id="workout-form" class="space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="wo-date" class="mb-1 block text-xs font-medium text-slate-300">Date</label>
+              <input id="wo-date" type="date" required class="w-full rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="wo-muscle" class="mb-1 block text-xs font-medium text-slate-300">Muscle Group</label>
+              <select id="wo-muscle" class="w-full rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none">
+                <option value="Chest">Chest</option>
+                <option value="Back">Back</option>
+                <option value="Legs">Legs</option>
+                <option value="Shoulders">Shoulders</option>
+                <option value="Arms">Arms</option>
+                <option value="Core">Core</option>
+                <option value="Full Body">Full Body</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="wo-exercise" class="mb-1 block text-xs font-medium text-slate-300">Exercise Name</label>
+            <input id="wo-exercise" type="text" list="exercise-suggestions" placeholder="e.g. Bench Press, Squat, Deadlift..." required class="w-full rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none" />
+            <datalist id="exercise-suggestions">
+              <option value="Barbell Bench Press"></option>
+              <option value="Barbell Back Squat"></option>
+              <option value="Conventional Deadlift"></option>
+              <option value="Overhead Press"></option>
+              <option value="Barbell Row"></option>
+              <option value="Pull-Ups"></option>
+              <option value="Incline Dumbbell Press"></option>
+              <option value="Romanian Deadlift"></option>
+              <option value="Lat Pulldown"></option>
+              <option value="Leg Press"></option>
+              <option value="Dumbbell Bicep Curl"></option>
+              <option value="Tricep Rope Pushdown"></option>
+            </datalist>
+          </div>
+
+          <!-- Dynamic Sets Builder -->
+          <div>
+            <div class="mb-2 flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-300">Sets (<span class="unit-label">lbs</span> &times; reps)</span>
+              <div class="flex items-center gap-2">
+                <button id="dup-set-btn" type="button" class="text-xs font-medium text-blue-400 hover:text-blue-300">+ Duplicate Last</button>
+                <button id="add-set-btn" type="button" class="rounded-lg bg-slate-700 px-2.5 py-1 text-xs font-medium text-white hover:bg-slate-600">+ Add Set</button>
+              </div>
+            </div>
+            <div id="sets-container" class="space-y-2"></div>
+          </div>
+
+          <div>
+            <label for="wo-notes" class="mb-1 block text-xs font-medium text-slate-300">Notes (optional)</label>
+            <input id="wo-notes" type="text" placeholder="Felt strong, paused reps, beltless..." class="w-full rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none" />
+          </div>
+
+          <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500">
+            <i data-lucide="plus-circle" class="h-4 w-4"></i>
+            Save Exercise Log
+          </button>
+        </form>
+        </div>
+      </div>
+
+      <!-- Workout History Feed -->
+      <div class="glass-card rounded-2xl p-5 lg:col-span-7">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-base font-bold text-white">Workout History</h2>
+          <div class="flex items-center gap-2">
+            <div class="relative">
+              <i data-lucide="search" class="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400"></i>
+              <input id="wo-search" type="text" placeholder="Filter exercise..." class="rounded-xl border border-slate-700 bg-slate-800/90 py-1.5 pl-8 pr-3 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none" />
+            </div>
+            <select id="wo-muscle-filter" class="rounded-xl border border-slate-700 bg-slate-800/90 px-2.5 py-1.5 text-xs text-white focus:border-blue-500 focus:outline-none">
+              <option value="All">All Muscles</option>
+              <option value="Chest">Chest</option>
+              <option value="Back">Back</option>
+              <option value="Legs">Legs</option>
+              <option value="Shoulders">Shoulders</option>
+              <option value="Arms">Arms</option>
+              <option value="Core">Core</option>
+              <option value="Full Body">Full Body</option>
+            </select>
+          </div>
+        </div>
+        <div id="workout-history-list" class="max-h-[560px] space-y-3 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PR BOARD -->
+    <section id="panel-prs" class="tab-panel hidden space-y-6">
+      <!-- Exercise Progress Chart -->
+      <div class="glass-card rounded-2xl p-5">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-white">Lift Progression</h2>
+            <p class="text-xs text-slate-400">Max weight lifted &amp; estimated 1RM (Epley) over time</p>
+          </div>
+          <select id="pr-chart-select" class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none"></select>
+        </div>
+        <div class="relative h-72">
+          <canvas id="lift-progress-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- PR Table -->
+      <div class="glass-card rounded-2xl p-5">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-base font-bold text-white">All-Time Personal Records</h2>
+          <input id="pr-search" type="text" placeholder="Search lifts..." class="rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-slate-700/80 text-xs uppercase tracking-wider text-slate-400">
+                <th class="pb-3 pr-4">Exercise</th>
+                <th class="pb-3 pr-4">Muscle</th>
+                <th class="pb-3 pr-4">Heaviest Set</th>
+                <th class="pb-3 pr-4">Best Est. 1RM</th>
+                <th class="pb-3 pr-4">Best Session Vol.</th>
+                <th class="pb-3">PR Date</th>
+              </tr>
+            </thead>
+            <tbody id="pr-table-body" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BODY WEIGHT -->
+    <section id="panel-weight" class="tab-panel hidden grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Weight Form + Stats -->
+      <div class="space-y-6 lg:col-span-4">
+        <div class="glass-card rounded-2xl p-5">
+          <h2 class="mb-4 text-base font-bold text-white">Log Body Weight</h2>
+          <form id="weight-form" class="space-y-4">
+            <div>
+              <label for="wt-date" class="mb-1 block text-xs font-medium text-slate-300">Date</label>
+              <input id="wt-date" type="date" required class="w-full rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="wt-value" class="mb-1 block text-xs font-medium text-slate-300">Weight (<span class="unit-label">lbs</span>)</label>
+                <input id="wt-value" type="number" step="0.1" min="20" max="1000" required placeholder="185.0" class="w-full rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none" />
+              </div>
+              <div>
+                <label for="wt-bf" class="mb-1 block text-xs font-medium text-slate-300">Body Fat % (opt)</label>
+                <input id="wt-bf" type="number" step="0.1" min="2" max="70" placeholder="16.5" class="w-full rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none" />
+              </div>
+            </div>
+            <div>
+              <label for="wt-note" class="mb-1 block text-xs font-medium text-slate-300">Note (optional)</label>
+              <input id="wt-note" type="text" placeholder="Morning fasted, post-workout..." class="w-full rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none" />
+            </div>
+            <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500">
+              <i data-lucide="plus" class="h-4 w-4"></i>
+              Save Weight Entry
+            </button>
+          </form>
+        </div>
+
+        <!-- Weight Summary Stats -->
+        <div class="glass-card rounded-2xl p-5">
+          <h3 class="mb-3 text-sm font-bold text-white">Weight Summary</h3>
+          <dl class="grid grid-cols-2 gap-3 text-sm">
+            <div class="rounded-xl bg-slate-800/70 p-3">
+              <dt class="text-xs text-slate-400">Starting</dt>
+              <dd id="wt-stat-start" class="mt-1 font-bold text-white">--</dd>
+            </div>
+            <div class="rounded-xl bg-slate-800/70 p-3">
+              <dt class="text-xs text-slate-400">Net Change</dt>
+              <dd id="wt-stat-change" class="mt-1 font-bold text-white">--</dd>
+            </div>
+            <div class="rounded-xl bg-slate-800/70 p-3">
+              <dt class="text-xs text-slate-400">Lowest</dt>
+              <dd id="wt-stat-min" class="mt-1 font-bold text-emerald-400">--</dd>
+            </div>
+            <div class="rounded-xl bg-slate-800/70 p-3">
+              <dt class="text-xs text-slate-400">Highest</dt>
+              <dd id="wt-stat-max" class="mt-1 font-bold text-amber-400">--</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <!-- Weight Chart & Log -->
+      <div class="space-y-6 lg:col-span-8">
+        <div class="glass-card rounded-2xl p-5">
+          <div class="mb-4 flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-white">Body Weight Trend</h2>
+              <p class="text-xs text-slate-400">Daily weigh-ins with 7-entry moving average</p>
+            </div>
+          </div>
+          <div class="relative h-72">
+            <canvas id="weight-trend-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5">
+          <h2 class="mb-3 text-base font-bold text-white">Weigh-In History</h2>
+          <div class="max-h-72 overflow-y-auto">
+            <table class="w-full text-left text-sm">
+              <thead>
+                <tr class="border-b border-slate-700/80 text-xs uppercase tracking-wider text-slate-400">
+                  <th class="pb-2 pr-3">Date</th>
+                  <th class="pb-2 pr-3">Weight</th>
+                  <th class="pb-2 pr-3">Body Fat</th>
+                  <th class="pb-2 pr-3">Note</th>
+                  <th class="pb-2 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="weight-history-body" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: VOLUME & TOOLS -->
+    <section id="panel-analytics" class="tab-panel hidden grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Volume Chart -->
+      <div class="glass-card rounded-2xl p-5 lg:col-span-7">
+        <h2 class="mb-1 text-base font-bold text-white">Volume by Muscle Group</h2>
+        <p class="mb-4 text-xs text-slate-400">Total tonnage (sets &times; reps &times; weight)</p>
+        <div class="relative h-72">
+          <canvas id="volume-muscle-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- 1RM & Plate Calculator -->
+      <div class="glass-card rounded-2xl p-5 lg:col-span-5">
+        <h2 class="mb-1 text-base font-bold text-white">1RM &amp; Barbell Plate Calculator</h2>
+        <p class="mb-4 text-xs text-slate-400">Estimate your 1-rep max and plates per side (45 lb / 20 kg bar)</p>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="calc-weight" class="mb-1 block text-xs font-medium text-slate-300">Weight (<span class="unit-label">lbs</span>)</label>
+            <input id="calc-weight" type="number" step="2.5" min="0" value="225" class="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="calc-reps" class="mb-1 block text-xs font-medium text-slate-300">Reps</label>
+            <input id="calc-reps" type="number" min="1" max="30" value="5" class="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="mt-4 rounded-xl bg-slate-800/80 p-4">
+          <div class="flex items-baseline justify-between">
+            <span class="text-xs font-medium text-slate-400">Estimated 1RM (Epley)</span>
+            <span id="calc-1rm-output" class="text-2xl font-extrabold text-blue-400">262.5 lbs</span>
+          </div>
+          <div id="calc-percentages" class="mt-3 grid grid-cols-4 gap-2 text-center text-xs"></div>
+        </div>
+
+        <div class="mt-4 rounded-xl border border-slate-700/70 bg-slate-800/50 p-4">
+          <div class="text-xs font-medium text-slate-400">Plates Per Side (for entered weight)</div>
+          <div id="calc-plates-output" class="mt-2 flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Max Weight & Total Reps per Exercise Chart -->
+      <div class="glass-card rounded-2xl p-5 lg:col-span-12">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">Max Weight &amp; Total Reps per Exercise</h2>
+            <p class="text-xs text-slate-400">Heaviest weight lifted alongside total rep volume across all sets</p>
+          </div>
+        </div>
+        <div class="relative h-72">
+          <canvas id="exercise-max-reps-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: STREAKS & GOALS -->
+    <section id="panel-goals" class="tab-panel hidden space-y-6">
+      <!-- Top Row: Weekly Streak + Body Weight Goal -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Weekly Streak Card -->
+        <div class="glass-card rounded-2xl p-5 lg:col-span-7">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-white">Weekly Gym Streak</h2>
+              <p class="text-xs text-slate-400">Hit your weekly workout days target to keep your streak alive</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="goal-weekly-target" class="text-xs text-slate-400">Weekly Goal:</label>
+              <select id="goal-weekly-target" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-semibold text-white focus:border-blue-500 focus:outline-none">
+                <option value="1">1 day / wk</option>
+                <option value="2">2 days / wk</option>
+                <option value="3">3 days / wk</option>
+                <option value="4">4 days / wk</option>
+                <option value="5">5 days / wk</option>
+                <option value="6">6 days / wk</option>
+                <option value="7">7 days / wk</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div class="rounded-xl bg-slate-800/70 p-3.5">
+              <div class="text-xs text-slate-400">Current Streak</div>
+              <div id="streak-current" class="mt-1 text-2xl font-extrabold text-amber-400">0 wks</div>
+            </div>
+            <div class="rounded-xl bg-slate-800/70 p-3.5">
+              <div class="text-xs text-slate-400">Best Streak</div>
+              <div id="streak-best" class="mt-1 text-2xl font-extrabold text-white">0 wks</div>
+            </div>
+            <div class="rounded-xl bg-slate-800/70 p-3.5">
+              <div class="text-xs text-slate-400">This Week</div>
+              <div id="streak-this-week" class="mt-1 text-2xl font-extrabold text-emerald-400">0 / 3</div>
+            </div>
+          </div>
+
+          <!-- Weekly Progress Bar & Day Dots -->
+          <div class="mt-4">
+            <div class="mb-1.5 flex items-center justify-between text-xs text-slate-400">
+              <span>This week's progress (Mon–Sun)</span>
+              <span id="streak-week-pct">0%</span>
+            </div>
+            <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+              <div id="streak-week-bar" class="h-full rounded-full bg-gradient-to-r from-blue-500 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div id="streak-week-days" class="mt-3 grid grid-cols-7 gap-1.5 text-center text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Body Weight Goal Card -->
+        <div class="glass-card rounded-2xl p-5 lg:col-span-5">
+          <h2 class="mb-1 text-base font-bold text-white">Body Weight Goal</h2>
+          <p class="mb-4 text-xs text-slate-400">Set a target weight to track your progress</p>
+
+          <form id="weight-goal-form" class="flex items-end gap-2">
+            <div class="flex-1">
+              <label for="goal-weight-input" class="mb-1 block text-xs font-medium text-slate-300">Target Weight (<span class="unit-label">lbs</span>)</label>
+              <input id="goal-weight-input" type="number" step="0.1" min="40" max="600" placeholder="e.g. 175" class="w-full rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none" />
+            </div>
+            <button type="submit" class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-500">Save</button>
+          </form>
+
+          <div id="weight-goal-progress-box" class="mt-5 rounded-xl bg-slate-800/70 p-4">
+            <div class="flex items-baseline justify-between text-sm">
+              <span class="text-slate-400">Status</span>
+              <span id="weight-goal-status" class="font-semibold text-white">No target set</span>
+            </div>
+            <div class="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-900">
+              <div id="weight-goal-bar" class="h-full rounded-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <p id="weight-goal-detail" class="mt-2 text-xs text-slate-400">Log your body weight and set a target above.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Lift PR Goals + Achievement Milestones -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Lift PR Goals -->
+        <div class="glass-card rounded-2xl p-5 lg:col-span-6">
+          <h2 class="mb-1 text-base font-bold text-white">Lift PR Goals</h2>
+          <p class="mb-4 text-xs text-slate-400">Targets automatically update as you log heavier lifts</p>
+
+          <form id="lift-goal-form" class="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-12">
+            <input id="lift-goal-ex" type="text" list="exercise-suggestions" placeholder="Exercise (e.g. Bench Press)" required class="sm:col-span-6 rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none" />
+            <input id="lift-goal-weight" type="number" step="0.5" min="1" placeholder="Target" required class="sm:col-span-3 rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none" />
+            <button type="submit" class="sm:col-span-3 rounded-xl bg-blue-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-500">Add Goal</button>
+          </form>
+
+          <div id="lift-goals-list" class="max-h-72 space-y-2.5 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Achievement Milestones -->
+        <div class="glass-card rounded-2xl p-5 lg:col-span-6">
+          <div class="mb-4 flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-white">Milestones</h2>
+              <p class="text-xs text-slate-400">Unlock badges as your consistency and volume grow</p>
+            </div>
+            <span id="milestones-count" class="rounded-full bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-300">0 / 6</span>
+          </div>
+          <div id="milestones-grid" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2"></div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl">
+      <h3 id="modal-title" class="text-base font-bold text-white">Confirm Action</h3>
+      <p id="modal-body" class="mt-2 text-sm text-slate-300">Are you sure?</p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button id="modal-cancel" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700">Cancel</button>
+        <button id="modal-confirm" type="button" class="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-500">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Workout Preset Modal -->
+  <div id="preset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="flex max-h-[90vh] w-full max-w-lg flex-col rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Create Workout Preset</h3>
+        <button id="preset-modal-close" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <form id="preset-form" class="flex flex-1 flex-col space-y-4 overflow-y-auto pr-1">
+        <div>
+          <label for="preset-name" class="mb-1 block text-xs font-medium text-slate-300">Preset Name</label>
+          <input id="preset-name" type="text" required placeholder="e.g. Push Day, Pull Day, Full Body..." class="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none" />
+        </div>
+        <div>
+          <div class="mb-2 flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-300">Exercises in Routine</span>
+            <button id="preset-add-ex-btn" type="button" class="rounded-lg bg-slate-700 px-2.5 py-1 text-xs font-medium text-white hover:bg-slate-600">+ Add Exercise</button>
+          </div>
+          <div id="preset-exercises-container" class="space-y-3"></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="preset-cancel-btn" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700">Cancel</button>
+          <button type="submit" class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500">Save Preset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Log Preset Routine Modal -->
+  <div id="log-preset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="flex max-h-[90vh] w-full max-w-xl flex-col rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between">
+        <div>
+          <h3 id="log-preset-title" class="text-base font-bold text-white">Log Preset Workout</h3>
+          <p class="text-xs text-slate-400">Adjust today's weights or reps, then log all exercises at once</p>
+        </div>
+        <button id="log-preset-close" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <div class="mb-3">
+        <label for="log-preset-date" class="mb-1 block text-xs font-medium text-slate-300">Date</label>
+        <input id="log-preset-date" type="date" class="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none" />
+      </div>
+      <div id="log-preset-exercises" class="flex-1 space-y-4 overflow-y-auto pr-1"></div>
+      <div class="mt-4 flex justify-end gap-2 border-t border-slate-800 pt-4">
+        <button id="log-preset-cancel" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700">Cancel</button>
+        <button id="log-preset-submit" type="button" class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500">Log All Exercises</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'ironlog_fitness_data_v1';
+      const LBS_TO_KG = 0.45359237;
+
+      const todayStr = () => {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      };
+
+      const defaultGoals = () => ({
+        weeklyTarget: 3,
+        targetWeightLbs: null,
+        liftGoals: []
+      });
+
+      const defaultSampleData = () => ({
+        unit: 'lbs',
+        isSampleData: false,
+        bannerDismissed: true,
+        weights: [],
+        workouts: [],
+        templates: [],
+        goals: defaultGoals()
+      });
+
+      let state = loadState();
+      let charts = { weight: null, lift: null, volume: null, exerciseMax: null };
+      let pendingModalAction = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.weights) && Array.isArray(parsed.workouts)) {
+              if (!Array.isArray(parsed.templates)) parsed.templates = [];
+              if (!parsed.goals || typeof parsed.goals !== 'object') parsed.goals = defaultGoals();
+              if (!Array.isArray(parsed.goals.liftGoals)) parsed.goals.liftGoals = [];
+              if (!parsed.goals.weeklyTarget) parsed.goals.weeklyTarget = 3;
+              if (parsed.isSampleData) {
+                return {
+                  unit: parsed.unit || 'lbs',
+                  isSampleData: false,
+                  bannerDismissed: true,
+                  weights: [],
+                  workouts: [],
+                  templates: parsed.templates,
+                  goals: parsed.goals
+                };
+              }
+              return parsed;
+            }
+          }
+        } catch (e) {
+          // Ignore storage errors in sandboxed contexts
+        }
+        return defaultSampleData();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      // Unit conversion helpers (all stored internally in lbs)
+      function toDisplayWeight(lbs) {
+        if (lbs === null || lbs === undefined || isNaN(lbs)) return 0;
+        const val = state.unit === 'kg' ? lbs * LBS_TO_KG : lbs;
+        return Math.round(val * 10) / 10;
+      }
+
+      function toLbs(displayVal) {
+        const num = parseFloat(displayVal);
+        if (isNaN(num)) return 0;
+        return state.unit === 'kg' ? num / LBS_TO_KG : num;
+      }
+
+      function calcEpley1RM(weight, reps) {
+        if (!weight || !reps || reps <= 0) return 0;
+        if (reps === 1) return weight;
+        return weight * (1 + reps / 30);
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const styles = {
+          info: 'border-blue-500/40 bg-slate-800 text-slate-100',
+          success: 'border-emerald-500/40 bg-emerald-950/90 text-emerald-100',
+          pr: 'border-amber-400/60 bg-amber-950/95 text-amber-100',
+          error: 'border-rose-500/40 bg-rose-950/90 text-rose-100'
+        };
+        toast.className = `flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium shadow-xl transition-all ${styles[type] || styles.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(8px)';
+          setTimeout(() => toast.remove(), 250);
+        }, 3400);
+      }
+
+      function openConfirmModal(title, body, onConfirm) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').textContent = body;
+        pendingModalAction = onConfirm;
+        const modal = document.getElementById('confirm-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConfirmModal() {
+        const modal = document.getElementById('confirm-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        pendingModalAction = null;
+      }
+
+      // Dynamic Set Rows in Workout Form
+      function addSetRow(weightVal = '', repsVal = '') {
+        const container = document.getElementById('sets-container');
+        const idx = container.children.length + 1;
+        const row = document.createElement('div');
+        row.className = 'set-row flex items-center gap-2';
+        row.innerHTML = `
+          <span class="w-10 text-xs font-semibold text-slate-400">Set ${idx}</span>
+          <input type="number" step="0.5" min="0" placeholder="${state.unit}" value="${weightVal}" class="set-weight w-full rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-1.5 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none" required />
+          <span class="text-xs text-slate-500">&times;</span>
+          <input type="number" min="1" max="200" placeholder="reps" value="${repsVal}" class="set-reps w-24 rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-1.5 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none" required />
+          <button type="button" class="remove-set-btn rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-rose-400" title="Remove set">
+            <i data-lucide="x" class="h-4 w-4"></i>
+          </button>
+        `;
+        row.querySelector('.remove-set-btn').addEventListener('click', () => {
+          if (container.children.length > 1) {
+            row.remove();
+            renumberSetRows();
+          } else {
+            showToast('At least one set is required.', 'error');
+          }
+        });
+        container.appendChild(row);
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renumberSetRows() {
+        const rows = document.querySelectorAll('#sets-container .set-row');
+        rows.forEach((r, i) => {
+          r.querySelector('span').textContent = `Set ${i + 1}`;
+        });
+      }
+
+      // Compute PR Map across all workouts
+      function computePRs() {
+        const map = {};
+        const sorted = [...state.workouts].sort((a, b) => a.date.localeCompare(b.date));
+        sorted.forEach((wo) => {
+          const key = wo.exercise.trim().toLowerCase();
+          if (!map[key]) {
+            map[key] = {
+              exercise: wo.exercise.trim(),
+              muscle: wo.muscle,
+              bestWeightLbs: 0,
+              bestWeightReps: 0,
+              best1RMLbs: 0,
+              bestVolumeLbs: 0,
+              prDate: wo.date,
+              history: []
+            };
+          }
+          const rec = map[key];
+          let sessionVol = 0;
+          let sessionMaxW = 0;
+          let sessionMax1RM = 0;
+
+          wo.sets.forEach((s) => {
+            const vol = s.weightLbs * s.reps;
+            sessionVol += vol;
+            const est1RM = calcEpley1RM(s.weightLbs, s.reps);
+            if (s.weightLbs > sessionMaxW) sessionMaxW = s.weightLbs;
+            if (est1RM > sessionMax1RM) sessionMax1RM = est1RM;
+
+            if (s.weightLbs > rec.bestWeightLbs || (s.weightLbs === rec.bestWeightLbs && s.reps > rec.bestWeightReps)) {
+              rec.bestWeightLbs = s.weightLbs;
+              rec.bestWeightReps = s.reps;
+              rec.prDate = wo.date;
+            }
+            if (est1RM > rec.best1RMLbs) {
+              rec.best1RMLbs = est1RM;
+            }
+          });
+
+          if (sessionVol > rec.bestVolumeLbs) {
+            rec.bestVolumeLbs = sessionVol;
+          }
+          rec.history.push({
+            date: wo.date,
+            maxWeightLbs: sessionMaxW,
+            est1RMLbs: sessionMax1RM,
+            volumeLbs: sessionVol
+          });
+        });
+        return map;
+      }
+
+      // Render Functions
+      function renderAll() {
+        updateUnitUI();
+        renderBanner();
+        renderKPIs();
+        renderPresets();
+        renderWorkoutHistory();
+        renderPRBoard();
+        renderWeightSection();
+        renderVolumeChart();
+        renderExerciseMaxRepsChart();
+        renderGoalsAndStreaks();
+        updateCalculator();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function updateUnitUI() {
+        document.querySelectorAll('.unit-label').forEach((el) => {
+          el.textContent = state.unit;
+        });
+        const lbsBtn = document.getElementById('unit-lbs-btn');
+        const kgBtn = document.getElementById('unit-kg-btn');
+        if (state.unit === 'lbs') {
+          lbsBtn.className = 'rounded-md bg-blue-600 px-2.5 py-1 text-white transition';
+          kgBtn.className = 'rounded-md px-2.5 py-1 text-slate-400 hover:text-white transition';
+        } else {
+          kgBtn.className = 'rounded-md bg-blue-600 px-2.5 py-1 text-white transition';
+          lbsBtn.className = 'rounded-md px-2.5 py-1 text-slate-400 hover:text-white transition';
+        }
+      }
+
+      function renderBanner() {
+        const banner = document.getElementById('sample-banner');
+        if (state.isSampleData && !state.bannerDismissed) {
+          banner.classList.remove('hidden');
+          banner.classList.add('flex');
+        } else {
+          banner.classList.add('hidden');
+          banner.classList.remove('flex');
+        }
+      }
+
+      function renderKPIs() {
+        const sortedWeights = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
+        const kpiW = document.getElementById('kpi-weight');
+        const kpiDelta = document.getElementById('kpi-weight-delta');
+        if (sortedWeights.length > 0) {
+          const latest = sortedWeights[sortedWeights.length - 1];
+          kpiW.textContent = `${toDisplayWeight(latest.weightLbs)} ${state.unit}`;
+          if (sortedWeights.length > 1) {
+            const first = sortedWeights[0];
+            const diff = toDisplayWeight(latest.weightLbs - first.weightLbs);
+            const sign = diff > 0 ? '+' : '';
+            kpiDelta.textContent = `${sign}${diff} ${state.unit}`;
+            kpiDelta.className = `text-xs font-semibold ${diff <= 0 ? 'text-emerald-400' : 'text-amber-400'}`;
+          } else {
+            kpiDelta.textContent = '';
+          }
+        } else {
+          kpiW.textContent = '--';
+          kpiDelta.textContent = '';
+        }
+
+        const totalSets = state.workouts.reduce((acc, w) => acc + w.sets.length, 0);
+        document.getElementById('kpi-workouts').textContent = state.workouts.length;
+        document.getElementById('kpi-sets').textContent = `${totalSets} sets`;
+
+        const prs = computePRs();
+        const prList = Object.values(prs);
+        document.getElementById('kpi-prs').textContent = prList.length;
+        if (prList.length > 0) {
+          const top = [...prList].sort((a, b) => b.bestWeightLbs - a.bestWeightLbs)[0];
+          document.getElementById('kpi-top-lift').textContent = `Top: ${top.exercise} (${toDisplayWeight(top.bestWeightLbs)})`;
+        } else {
+          document.getElementById('kpi-top-lift').textContent = '';
+        }
+
+        const totalVolLbs = state.workouts.reduce(
+          (sum, w) => sum + w.sets.reduce((s, set) => s + set.weightLbs * set.reps, 0),
+          0
+        );
+        const dispVol = Math.round(toDisplayWeight(totalVolLbs)).toLocaleString();
+        document.getElementById('kpi-volume').textContent = `${dispVol} ${state.unit}`;
+      }
+
+      function renderWorkoutHistory() {
+        const list = document.getElementById('workout-history-list');
+        const query = document.getElementById('wo-search').value.trim().toLowerCase();
+        const muscleFilter = document.getElementById('wo-muscle-filter').value;
+        const prs = computePRs();
+
+        const filtered = [...state.workouts]
+          .filter((w) => {
+            const matchesQuery = !query || w.exercise.toLowerCase().includes(query) || (w.notes && w.notes.toLowerCase().includes(query));
+            const matchesMuscle = muscleFilter === 'All' || w.muscle === muscleFilter;
+            return matchesQuery && matchesMuscle;
+          })
+          .sort((a, b) => b.date.localeCompare(a.date));
+
+        if (filtered.length === 0) {
+          list.innerHTML = `
+            <div class="rounded-xl border border-dashed border-slate-700 p-8 text-center text-sm text-slate-400">
+              No workouts match your filter yet. Log a lift on the left to get started.
+            </div>
+          `;
+          return;
+        }
+
+        list.innerHTML = filtered
+          .map((w) => {
+            const prRec = prs[w.exercise.trim().toLowerCase()];
+            const sessionBestW = Math.max(...w.sets.map((s) => s.weightLbs));
+            const isPRSession = prRec && prRec.bestWeightLbs === sessionBestW && prRec.prDate === w.date;
+            const vol = Math.round(toDisplayWeight(w.sets.reduce((acc, s) => acc + s.weightLbs * s.reps, 0))).toLocaleString();
+            const setsBadges = w.sets
+              .map(
+                (s) =>
+                  `<span class="inline-flex items-center rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 border border-slate-700/80">${toDisplayWeight(s.weightLbs)} ${state.unit} &times; ${s.reps}</span>`
+              )
+              .join('');
+
+            return `
+              <div class="rounded-xl border border-slate-700/70 bg-slate-800/50 p-4 transition hover:border-slate-600">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h3 class="font-semibold text-white">${escapeHtml(w.exercise)}</h3>
+                      <span class="rounded-md bg-slate-700/80 px-2 py-0.5 text-[11px] font-medium text-slate-300">${escapeHtml(w.muscle)}</span>
+                      ${isPRSession ? '<span class="inline-flex items-center gap-1 rounded-md bg-amber-500/20 px-2 py-0.5 text-[11px] font-bold text-amber-300 border border-amber-500/30">PR</span>' : ''}
+                    </div>
+                    <p class="mt-0.5 text-xs text-slate-400">${w.date} &bull; Volume: ${vol} ${state.unit}</p>
+                  </div>
+                  <button type="button" data-delete-wo="${w.id}" class="delete-wo-btn rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/15 hover:text-rose-400" title="Delete workout">
+                    <i data-lucide="trash-2" class="h-4 w-4"></i>
+                  </button>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-1.5">${setsBadges}</div>
+                ${w.notes ? `<p class="mt-2 text-xs italic text-slate-400">"${escapeHtml(w.notes)}"</p>` : ''}
+              </div>
+            `;
+          })
+          .join('');
+
+        list.querySelectorAll('.delete-wo-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-delete-wo');
+            state.workouts = state.workouts.filter((item) => item.id !== id);
+            saveState();
+            renderAll();
+            showToast('Workout entry removed.');
+          });
+        });
+      }
+
+      function renderPRBoard() {
+        const prs = computePRs();
+        const prArray = Object.values(prs).sort((a, b) => b.best1RMLbs - a.best1RMLbs);
+        const search = document.getElementById('pr-search').value.trim().toLowerCase();
+        const tbody = document.getElementById('pr-table-body');
+
+        const filtered = prArray.filter(
+          (r) => !search || r.exercise.toLowerCase().includes(search) || r.muscle.toLowerCase().includes(search)
+        );
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-sm text-slate-400">No personal records found.</td></tr>`;
+        } else {
+          tbody.innerHTML = filtered
+            .map(
+              (r) => `
+              <tr class="hover:bg-slate-800/40">
+                <td class="py-3 pr-4 font-semibold text-white">${escapeHtml(r.exercise)}</td>
+                <td class="py-3 pr-4"><span class="rounded-md bg-slate-800 px-2 py-0.5 text-xs text-slate-300">${escapeHtml(r.muscle)}</span></td>
+                <td class="py-3 pr-4 font-semibold text-amber-300">${toDisplayWeight(r.bestWeightLbs)} ${state.unit} &times; ${r.bestWeightReps}</td>
+                <td class="py-3 pr-4 font-bold text-blue-400">${toDisplayWeight(r.best1RMLbs)} ${state.unit}</td>
+                <td class="py-3 pr-4 text-slate-300">${Math.round(toDisplayWeight(r.bestVolumeLbs)).toLocaleString()} ${state.unit}</td>
+                <td class="py-3 text-xs text-slate-400">${r.prDate}</td>
+              </tr>
+            `
+            )
+            .join('');
+        }
+
+        // Populate lift progression dropdown
+        const select = document.getElementById('pr-chart-select');
+        const currentVal = select.value;
+        select.innerHTML = prArray
+          .map((r) => `<option value="${escapeHtml(r.exercise.toLowerCase())}">${escapeHtml(r.exercise)}</option>`)
+          .join('');
+        if (currentVal && prs[currentVal]) {
+          select.value = currentVal;
+        }
+        renderLiftChart(prs);
+      }
+
+      function renderLiftChart(prs) {
+        const select = document.getElementById('pr-chart-select');
+        const key = select.value;
+        const ctx = document.getElementById('lift-progress-chart').getContext('2d');
+        if (charts.lift) charts.lift.destroy();
+
+        const rec = prs[key];
+        const labels = rec ? rec.history.map((h) => h.date) : [];
+        const maxWeights = rec ? rec.history.map((h) => toDisplayWeight(h.maxWeightLbs)) : [];
+        const est1RMs = rec ? rec.history.map((h) => toDisplayWeight(h.est1RMLbs)) : [];
+
+        charts.lift = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: `Max Weight (${state.unit})`,
+                data: maxWeights,
+                borderColor: '#f59e0b',
+                backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                tension: 0.3,
+                fill: false,
+                pointRadius: 5
+              },
+              {
+                label: `Est. 1RM (${state.unit})`,
+                data: est1RMs,
+                borderColor: '#3b82f6',
+                backgroundColor: 'rgba(59, 130, 246, 0.15)',
+                borderDash: [5, 5],
+                tension: 0.3,
+                fill: true,
+                pointRadius: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: '#cbd5e1' } }
+            },
+            scales: {
+              x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } },
+              y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } }
+            }
+          }
+        });
+      }
+
+      function renderWeightSection() {
+        const sortedAsc = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
+        const sortedDesc = [...sortedAsc].reverse();
+
+        if (sortedAsc.length > 0) {
+          const start = sortedAsc[0].weightLbs;
+          const end = sortedAsc[sortedAsc.length - 1].weightLbs;
+          const min = Math.min(...sortedAsc.map((w) => w.weightLbs));
+          const max = Math.max(...sortedAsc.map((w) => w.weightLbs));
+          const diff = toDisplayWeight(end - start);
+          const sign = diff > 0 ? '+' : '';
+
+          document.getElementById('wt-stat-start').textContent = `${toDisplayWeight(start)} ${state.unit}`;
+          const chEl = document.getElementById('wt-stat-change');
+          chEl.textContent = `${sign}${diff} ${state.unit}`;
+          chEl.className = `mt-1 font-bold ${diff <= 0 ? 'text-emerald-400' : 'text-amber-400'}`;
+          document.getElementById('wt-stat-min').textContent = `${toDisplayWeight(min)} ${state.unit}`;
+          document.getElementById('wt-stat-max').textContent = `${toDisplayWeight(max)} ${state.unit}`;
+        } else {
+          ['wt-stat-start', 'wt-stat-change', 'wt-stat-min', 'wt-stat-max'].forEach((id) => {
+            document.getElementById(id).textContent = '--';
+          });
+        }
+
+        const tbody = document.getElementById('weight-history-body');
+        if (sortedDesc.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-sm text-slate-400">No weigh-ins logged yet.</td></tr>`;
+        } else {
+          tbody.innerHTML = sortedDesc
+            .map(
+              (w) => `
+              <tr class="hover:bg-slate-800/40">
+                <td class="py-2.5 pr-3 text-slate-300">${w.date}</td>
+                <td class="py-2.5 pr-3 font-semibold text-white">${toDisplayWeight(w.weightLbs)} ${state.unit}</td>
+                <td class="py-2.5 pr-3 text-slate-300">${w.bf ? w.bf + '%' : '--'}</td>
+                <td class="py-2.5 pr-3 text-xs text-slate-400">${escapeHtml(w.note || '')}</td>
+                <td class="py-2.5 text-right">
+                  <button type="button" data-delete-wt="${w.id}" class="delete-wt-btn rounded-lg p-1 text-slate-400 hover:bg-rose-500/15 hover:text-rose-400" title="Delete weigh-in">
+                    <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                  </button>
+                </td>
+              </tr>
+            `
+            )
+            .join('');
+
+          tbody.querySelectorAll('.delete-wt-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const id = btn.getAttribute('data-delete-wt');
+              state.weights = state.weights.filter((item) => item.id !== id);
+              saveState();
+              renderAll();
+              showToast('Weight entry deleted.');
+            });
+          });
+        }
+
+        // Render Weight Chart
+        const ctx = document.getElementById('weight-trend-chart').getContext('2d');
+        if (charts.weight) charts.weight.destroy();
+
+        const labels = sortedAsc.map((w) => w.date);
+        const vals = sortedAsc.map((w) => toDisplayWeight(w.weightLbs));
+        const movingAvg = vals.map((_, idx) => {
+          const start = Math.max(0, idx - 6);
+          const slice = vals.slice(start, idx + 1);
+          const avg = slice.reduce((a, b) => a + b, 0) / slice.length;
+          return Math.round(avg * 10) / 10;
+        });
+
+        charts.weight = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: `Weight (${state.unit})`,
+                data: vals,
+                borderColor: '#3b82f6',
+                backgroundColor: 'rgba(59, 130, 246, 0.15)',
+                tension: 0.25,
+                fill: true,
+                pointRadius: 4
+              },
+              {
+                label: '7-Entry Moving Avg',
+                data: movingAvg,
+                borderColor: '#10b981',
+                borderDash: [5, 5],
+                tension: 0.3,
+                fill: false,
+                pointRadius: 0
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: '#cbd5e1' } }
+            },
+            scales: {
+              x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } },
+              y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } }
+            }
+          }
+        });
+      }
+
+      function renderVolumeChart() {
+        const muscleVol = {};
+        state.workouts.forEach((w) => {
+          const m = w.muscle || 'Other';
+          const vol = w.sets.reduce((acc, s) => acc + s.weightLbs * s.reps, 0);
+          muscleVol[m] = (muscleVol[m] || 0) + vol;
+        });
+
+        const labels = Object.keys(muscleVol);
+        const data = labels.map((m) => Math.round(toDisplayWeight(muscleVol[m])));
+
+        const ctx = document.getElementById('volume-muscle-chart').getContext('2d');
+        if (charts.volume) charts.volume.destroy();
+
+        charts.volume = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: `Volume (${state.unit})`,
+                data,
+                backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#06b6d4', '#64748b'],
+                borderRadius: 8
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false }
+            },
+            scales: {
+              x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+              y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } }
+            }
+          }
+        });
+      }
+
+      function renderExerciseMaxRepsChart() {
+        const stats = {};
+        state.workouts.forEach((w) => {
+          const name = w.exercise.trim();
+          const key = name.toLowerCase();
+          if (!stats[key]) {
+            stats[key] = { name, maxWeightLbs: 0, totalReps: 0 };
+          }
+          w.sets.forEach((s) => {
+            if (s.weightLbs > stats[key].maxWeightLbs) {
+              stats[key].maxWeightLbs = s.weightLbs;
+            }
+            stats[key].totalReps += s.reps;
+          });
+        });
+
+        const sorted = Object.values(stats).sort((a, b) => b.maxWeightLbs - a.maxWeightLbs);
+        const labels = sorted.map((s) => s.name);
+        const maxWeights = sorted.map((s) => toDisplayWeight(s.maxWeightLbs));
+        const totalReps = sorted.map((s) => s.totalReps);
+
+        const ctx = document.getElementById('exercise-max-reps-chart').getContext('2d');
+        if (charts.exerciseMax) charts.exerciseMax.destroy();
+
+        charts.exerciseMax = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: `Max Weight (${state.unit})`,
+                data: maxWeights,
+                backgroundColor: '#f59e0b',
+                borderRadius: 6,
+                yAxisID: 'y'
+              },
+              {
+                label: 'Total Reps',
+                data: totalReps,
+                backgroundColor: '#10b981',
+                borderRadius: 6,
+                yAxisID: 'y1'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: '#cbd5e1' } }
+            },
+            scales: {
+              x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+              y: {
+                type: 'linear',
+                position: 'left',
+                beginAtZero: true,
+                title: { display: true, text: `Max Weight (${state.unit})`, color: '#f59e0b' },
+                ticks: { color: '#94a3b8' },
+                grid: { color: 'rgba(148,163,184,0.1)' }
+              },
+              y1: {
+                type: 'linear',
+                position: 'right',
+                beginAtZero: true,
+                title: { display: true, text: 'Total Reps', color: '#10b981' },
+                ticks: { color: '#94a3b8' },
+                grid: { drawOnChartArea: false }
+              }
+            }
+          }
+        });
+      }
+
+      function updateCalculator() {
+        const weight = parseFloat(document.getElementById('calc-weight').value) || 0;
+        const reps = parseInt(document.getElementById('calc-reps').value, 10) || 1;
+        const est1RM = calcEpley1RM(weight, reps);
+        document.getElementById('calc-1rm-output').textContent = `${(Math.round(est1RM * 10) / 10).toFixed(1)} ${state.unit}`;
+
+        const pcts = [95, 90, 85, 80, 75, 70, 65, 60];
+        document.getElementById('calc-percentages').innerHTML = pcts
+          .map((p) => {
+            const val = Math.round(((est1RM * p) / 100) * 2) / 2;
+            return `<div class="rounded-lg bg-slate-900/80 p-2"><div class="text-[10px] text-slate-400">${p}%</div><div class="font-bold text-slate-100">${val}</div></div>`;
+          })
+          .join('');
+
+        // Plates per side
+        const barWeight = state.unit === 'lbs' ? 45 : 20;
+        const plateSizes = state.unit === 'lbs' ? [45, 35, 25, 10, 5, 2.5] : [20, 15, 10, 5, 2.5, 1.25];
+        const platesContainer = document.getElementById('calc-plates-output');
+
+        if (weight <= barWeight) {
+          platesContainer.innerHTML = `<span class="text-xs text-slate-400">Empty bar (${barWeight} ${state.unit}) or less</span>`;
+          return;
+        }
+        let perSide = (weight - barWeight) / 2;
+        const used = [];
+        plateSizes.forEach((p) => {
+          while (perSide >= p - 0.001) {
+            used.push(p);
+            perSide -= p;
+          }
+        });
+        platesContainer.innerHTML = used.length
+          ? used.map((p) => `<span class="rounded-lg bg-blue-600/25 border border-blue-500/40 px-2.5 py-1 text-xs font-bold text-blue-200">${p} ${state.unit}</span>`).join('')
+          : `<span class="text-xs text-slate-400">No standard plates needed</span>`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Event Listeners
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          document.querySelectorAll('.tab-btn').forEach((b) => b.setAttribute('aria-selected', 'false'));
+          btn.setAttribute('aria-selected', 'true');
+          document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+          document.getElementById(`panel-${target}`).classList.remove('hidden');
+
+          // Resize charts when tab becomes visible
+          if (target === 'prs' && charts.lift) charts.lift.resize();
+          if (target === 'weight' && charts.weight) charts.weight.resize();
+          if (target === 'analytics') {
+            if (charts.volume) charts.volume.resize();
+            if (charts.exerciseMax) charts.exerciseMax.resize();
+          }
+        });
+      });
+
+      document.getElementById('unit-lbs-btn').addEventListener('click', () => {
+        if (state.unit !== 'lbs') {
+          state.unit = 'lbs';
+          saveState();
+          renderAll();
+        }
+      });
+      document.getElementById('unit-kg-btn').addEventListener('click', () => {
+        if (state.unit !== 'kg') {
+          state.unit = 'kg';
+          saveState();
+          renderAll();
+        }
+      });
+
+      document.getElementById('add-set-btn').addEventListener('click', () => addSetRow());
+      document.getElementById('dup-set-btn').addEventListener('click', () => {
+        const rows = document.querySelectorAll('#sets-container .set-row');
+        if (rows.length > 0) {
+          const last = rows[rows.length - 1];
+          const w = last.querySelector('.set-weight').value;
+          const r = last.querySelector('.set-reps').value;
+          addSetRow(w, r);
+        } else {
+          addSetRow();
+        }
+      });
+
+      document.getElementById('workout-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const date = document.getElementById('wo-date').value;
+        const muscle = document.getElementById('wo-muscle').value;
+        const exercise = document.getElementById('wo-exercise').value.trim();
+        const notes = document.getElementById('wo-notes').value.trim();
+
+        const setRows = document.querySelectorAll('#sets-container .set-row');
+        const sets = [];
+        setRows.forEach((row) => {
+          const w = parseFloat(row.querySelector('.set-weight').value);
+          const r = parseInt(row.querySelector('.set-reps').value, 10);
+          if (!isNaN(w) && w >= 0 && !isNaN(r) && r > 0) {
+            sets.push({ weightLbs: toLbs(w), reps: r });
+          }
+        });
+
+        if (!exercise || sets.length === 0) {
+          showToast('Please enter an exercise and at least one valid set.', 'error');
+          return;
+        }
+
+        // Check if this beats existing PR
+        const prsBefore = computePRs();
+        const prevPR = prsBefore[exercise.toLowerCase()];
+        const newMaxW = Math.max(...sets.map((s) => s.weightLbs));
+        const newMax1RM = Math.max(...sets.map((s) => calcEpley1RM(s.weightLbs, s.reps)));
+        const hitPR = !prevPR || newMaxW > prevPR.bestWeightLbs || newMax1RM > prevPR.best1RMLbs;
+
+        state.workouts.push({
+          id: 'wo_' + Date.now(),
+          date,
+          exercise,
+          muscle,
+          sets,
+          notes
+        });
+        state.isSampleData = false;
+        saveState();
+
+        // Reset form sets
+        document.getElementById('wo-exercise').value = '';
+        document.getElementById('wo-notes').value = '';
+        document.getElementById('sets-container').innerHTML = '';
+        addSetRow();
+
+        renderAll();
+        if (hitPR) {
+          showToast(`New PR on ${exercise}! (${toDisplayWeight(newMaxW)} ${state.unit})`, 'pr');
+        } else {
+          showToast(`Logged ${exercise} (${sets.length} sets).`, 'success');
+        }
+      });
+
+      document.getElementById('weight-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const date = document.getElementById('wt-date').value;
+        const val = parseFloat(document.getElementById('wt-value').value);
+        const bfVal = document.getElementById('wt-bf').value;
+        const note = document.getElementById('wt-note').value.trim();
+
+        if (isNaN(val) || val <= 0) {
+          showToast('Please enter a valid body weight.', 'error');
+          return;
+        }
+
+        state.weights.push({
+          id: 'wt_' + Date.now(),
+          date,
+          weightLbs: toLbs(val),
+          bf: bfVal ? parseFloat(bfVal) : null,
+          note
+        });
+        state.isSampleData = false;
+        saveState();
+
+        document.getElementById('wt-value').value = '';
+        document.getElementById('wt-bf').value = '';
+        document.getElementById('wt-note').value = '';
+        renderAll();
+        showToast('Body weight saved!', 'success');
+      });
+
+      document.getElementById('wo-search').addEventListener('input', renderWorkoutHistory);
+      document.getElementById('wo-muscle-filter').addEventListener('change', renderWorkoutHistory);
+      document.getElementById('pr-search').addEventListener('input', renderPRBoard);
+      document.getElementById('pr-chart-select').addEventListener('change', () => renderLiftChart(computePRs()));
+      document.getElementById('calc-weight').addEventListener('input', updateCalculator);
+      document.getElementById('calc-reps').addEventListener('input', updateCalculator);
+
+      // Export CSV
+      document.getElementById('export-csv-btn').addEventListener('click', () => {
+        const lines = ['Type,Date,Exercise/Note,Muscle,Set,Weight,Unit,Reps,BodyFat%'];
+        state.workouts.forEach((w) => {
+          w.sets.forEach((s, idx) => {
+            lines.push(
+              `Workout,${w.date},"${w.exercise.replace(/"/g, '""')}",${w.muscle},${idx + 1},${toDisplayWeight(s.weightLbs)},${state.unit},${s.reps},`
+            );
+          });
+        });
+        state.weights.forEach((w) => {
+          lines.push(
+            `Weight,${w.date},"${(w.note || '').replace(/"/g, '""')}",,,${toDisplayWeight(w.weightLbs)},${state.unit},,${w.bf || ''}`
+          );
+        });
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ironlog_export_${todayStr()}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported CSV file.', 'success');
+      });
+
+      // Export JSON Backup
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ironlog_backup_${todayStr()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON downloaded.', 'success');
+      });
+
+      // Import JSON Backup
+      document.getElementById('import-json-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!Array.isArray(parsed.weights) || !Array.isArray(parsed.workouts)) {
+              throw new Error('Invalid format');
+            }
+            state = parsed;
+            saveState();
+            renderAll();
+            showToast('Backup restored successfully!', 'success');
+          } catch (err) {
+            showToast('Invalid JSON backup file.', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Sample Banner & Reset
+      document.getElementById('clear-sample-btn').addEventListener('click', () => {
+        state.weights = [];
+        state.workouts = [];
+        state.isSampleData = false;
+        saveState();
+        renderAll();
+        showToast('Sample data cleared. Ready for your first log!', 'info');
+      });
+
+      document.getElementById('dismiss-sample-btn').addEventListener('click', () => {
+        state.bannerDismissed = true;
+        saveState();
+        renderBanner();
+      });
+
+      document.getElementById('reset-data-btn').addEventListener('click', () => {
+        openConfirmModal(
+          'Clear All Tracker Data?',
+          'This will remove all logged workouts and body weight entries from this browser.',
+          () => {
+            state.weights = [];
+            state.workouts = [];
+            state.isSampleData = false;
+            saveState();
+            renderAll();
+            showToast('All data cleared.');
+          }
+        );
+      });
+
+      document.getElementById('modal-cancel').addEventListener('click', closeConfirmModal);
+      document.getElementById('modal-confirm').addEventListener('click', () => {
+        if (pendingModalAction) pendingModalAction();
+        closeConfirmModal();
+      });
+
+      // Streaks & Goals Logic
+      function getMondayKey(dateStr) {
+        const parts = dateStr.split('-').map(Number);
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
+        const day = d.getDay(); // 0=Sun..6=Sat
+        const diff = (day === 0 ? -6 : 1 - day);
+        d.setDate(d.getDate() + diff);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function addDaysToKey(dateStr, days) {
+        const parts = dateStr.split('-').map(Number);
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
+        d.setDate(d.getDate() + days);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function computeStreaks() {
+        const target = (state.goals && state.goals.weeklyTarget) || 3;
+        const weekDaysMap = {}; // mondayKey -> Set of workout dates
+        state.workouts.forEach((w) => {
+          if (!w.date) return;
+          const mKey = getMondayKey(w.date);
+          if (!weekDaysMap[mKey]) weekDaysMap[mKey] = new Set();
+          weekDaysMap[mKey].add(w.date);
+        });
+
+        const currentWeekKey = getMondayKey(todayStr());
+        const thisWeekSet = weekDaysMap[currentWeekKey] || new Set();
+        const thisWeekCount = thisWeekSet.size;
+
+        // Best streak across all logged weeks
+        const allWeekKeys = Object.keys(weekDaysMap).sort();
+        let bestStreak = 0;
+        let run = 0;
+        let prevKey = null;
+        allWeekKeys.forEach((wk) => {
+          const met = weekDaysMap[wk].size >= target;
+          if (met) {
+            if (prevKey && addDaysToKey(prevKey, 7) === wk) {
+              run += 1;
+            } else {
+              run = 1;
+            }
+            if (run > bestStreak) bestStreak = run;
+          } else {
+            run = 0;
+          }
+          prevKey = wk;
+        });
+
+        // Current streak: count backwards from current week (if met) or last week (grace period while current week is in progress)
+        let currentStreak = 0;
+        let checkKey = thisWeekCount >= target ? currentWeekKey : addDaysToKey(currentWeekKey, -7);
+        while (weekDaysMap[checkKey] && weekDaysMap[checkKey].size >= target) {
+          currentStreak += 1;
+          checkKey = addDaysToKey(checkKey, -7);
+        }
+        if (currentStreak > bestStreak) bestStreak = currentStreak;
+
+        return { target, currentStreak, bestStreak, thisWeekCount, thisWeekSet, currentWeekKey };
+      }
+
+      function renderGoalsAndStreaks() {
+        if (!state.goals) state.goals = defaultGoals();
+        const { target, currentStreak, bestStreak, thisWeekCount, thisWeekSet, currentWeekKey } = computeStreaks();
+
+        document.getElementById('header-streak-text').textContent = `${currentStreak}w streak`;
+        document.getElementById('goal-weekly-target').value = String(target);
+        document.getElementById('streak-current').textContent = `${currentStreak} ${currentStreak === 1 ? 'wk' : 'wks'}`;
+        document.getElementById('streak-best').textContent = `${bestStreak} ${bestStreak === 1 ? 'wk' : 'wks'}`;
+        document.getElementById('streak-this-week').textContent = `${thisWeekCount} / ${target}`;
+
+        const pct = Math.min(100, Math.round((thisWeekCount / target) * 100));
+        document.getElementById('streak-week-pct').textContent = `${pct}%`;
+        document.getElementById('streak-week-bar').style.width = `${pct}%`;
+
+        const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        document.getElementById('streak-week-days').innerHTML = dayNames
+          .map((lbl, idx) => {
+            const dKey = addDaysToKey(currentWeekKey, idx);
+            const done = thisWeekSet.has(dKey);
+            return `
+              <div class="rounded-lg border px-1 py-1.5 ${done ? 'border-emerald-500/40 bg-emerald-500/20 text-emerald-300 font-bold' : 'border-slate-800 bg-slate-900/70 text-slate-500'}">
+                <div>${lbl}</div>
+                <div class="mt-0.5 text-[10px]">${done ? '✓' : '—'}</div>
+              </div>
+            `;
+          })
+          .join('');
+
+        // Body Weight Goal
+        const targetLbs = state.goals.targetWeightLbs;
+        const sortedW = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
+        const wStatus = document.getElementById('weight-goal-status');
+        const wBar = document.getElementById('weight-goal-bar');
+        const wDetail = document.getElementById('weight-goal-detail');
+        if (targetLbs) {
+          document.getElementById('goal-weight-input').value = toDisplayWeight(targetLbs);
+          if (sortedW.length === 0) {
+            wStatus.textContent = `Target: ${toDisplayWeight(targetLbs)} ${state.unit}`;
+            wBar.style.width = '0%';
+            wDetail.textContent = 'Log your current body weight to start tracking progress.';
+          } else {
+            const startW = sortedW[0].weightLbs;
+            const currW = sortedW[sortedW.length - 1].weightLbs;
+            const diffRem = Math.abs(currW - targetLbs);
+            const reached = (startW >= targetLbs && currW <= targetLbs) || (startW <= targetLbs && currW >= targetLbs) || diffRem < 0.2;
+            let prog = 0;
+            if (reached) {
+              prog = 100;
+            } else if (Math.abs(startW - targetLbs) > 0.1) {
+              prog = Math.max(0, Math.min(100, Math.round((Math.abs(startW - currW) / Math.abs(startW - targetLbs)) * 100)));
+            }
+            wStatus.textContent = reached ? 'Goal Reached!' : `${toDisplayWeight(diffRem)} ${state.unit} to go`;
+            wStatus.className = `font-semibold ${reached ? 'text-emerald-400' : 'text-blue-400'}`;
+            wBar.style.width = `${prog}%`;
+            wDetail.textContent = `Current: ${toDisplayWeight(currW)} ${state.unit} → Target: ${toDisplayWeight(targetLbs)} ${state.unit} (${prog}%)`;
+          }
+        } else {
+          wStatus.textContent = 'No target set';
+          wStatus.className = 'font-semibold text-white';
+          wBar.style.width = '0%';
+          wDetail.textContent = 'Set a target weight above to track your progress.';
+        }
+
+        // Lift PR Goals
+        const prs = computePRs();
+        const liftList = document.getElementById('lift-goals-list');
+        const liftGoals = state.goals.liftGoals || [];
+        if (liftGoals.length === 0) {
+          liftList.innerHTML = `<div class="rounded-xl border border-dashed border-slate-700 p-5 text-center text-xs text-slate-400">No lift goals yet. Add a target like Bench Press → 225 ${state.unit}.</div>`;
+        } else {
+          liftList.innerHTML = liftGoals
+            .map((g) => {
+              const rec = prs[g.exercise.trim().toLowerCase()];
+              const bestLbs = rec ? rec.bestWeightLbs : 0;
+              const pctLift = g.targetWeightLbs > 0 ? Math.min(100, Math.round((bestLbs / g.targetWeightLbs) * 100)) : 0;
+              const achieved = bestLbs >= g.targetWeightLbs;
+              return `
+                <div class="rounded-xl border ${achieved ? 'border-emerald-500/40 bg-emerald-950/25' : 'border-slate-700/80 bg-slate-800/50'} p-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="text-sm font-semibold text-white">${escapeHtml(g.exercise)}</span>
+                      ${achieved ? '<span class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">ACHIEVED</span>' : ''}
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-medium text-slate-300">${toDisplayWeight(bestLbs)} / ${toDisplayWeight(g.targetWeightLbs)} ${state.unit}</span>
+                      <button type="button" data-del-lg="${g.id}" class="del-lg-btn rounded p-1 text-slate-400 hover:text-rose-400" title="Remove goal">
+                        <i data-lucide="x" class="h-3.5 w-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-900">
+                    <div class="h-full rounded-full ${achieved ? 'bg-emerald-400' : 'bg-amber-400'} transition-all" style="width: ${pctLift}%"></div>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+
+          liftList.querySelectorAll('.del-lg-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const id = btn.getAttribute('data-del-lg');
+              state.goals.liftGoals = state.goals.liftGoals.filter((item) => item.id !== id);
+              saveState();
+              renderGoalsAndStreaks();
+              showToast('Lift goal removed.');
+            });
+          });
+        }
+
+        // Milestones
+        const totalWorkouts = state.workouts.length;
+        const totalSets = state.workouts.reduce((acc, w) => acc + w.sets.length, 0);
+        const totalVolLbs = state.workouts.reduce((sum, w) => sum + w.sets.reduce((s, set) => s + set.weightLbs * set.reps, 0), 0);
+        const prCount = Object.keys(prs).length;
+
+        const milestones = [
+          { title: 'First Rep Back', desc: 'Log your first workout', unlocked: totalWorkouts >= 1 },
+          { title: 'Week Warrior', desc: `Hit ${target} workouts in a week`, unlocked: bestStreak >= 1 },
+          { title: '4-Week Streak', desc: 'Stay consistent for 4 weeks', unlocked: bestStreak >= 4 },
+          { title: 'Set Crusher', desc: 'Log 50 total sets', unlocked: totalSets >= 50 },
+          { title: '10,000 lb Club', desc: 'Lift 10,000 lbs total volume', unlocked: totalVolLbs >= 10000 },
+          { title: 'PR Hunter', desc: 'Set PRs on 5 exercises', unlocked: prCount >= 5 }
+        ];
+
+        const unlockedCount = milestones.filter((m) => m.unlocked).length;
+        document.getElementById('milestones-count').textContent = `${unlockedCount} / ${milestones.length}`;
+        document.getElementById('milestones-grid').innerHTML = milestones
+          .map(
+            (m) => `
+            <div class="flex items-start gap-2.5 rounded-xl border p-3 ${m.unlocked ? 'border-amber-500/40 bg-amber-500/10' : 'border-slate-800 bg-slate-900/50 opacity-60'}">
+              <div class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${m.unlocked ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-500'}">
+                <i data-lucide="${m.unlocked ? 'award' : 'lock'}" class="h-4 w-4"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold ${m.unlocked ? 'text-amber-200' : 'text-slate-300'}">${m.title}</div>
+                <div class="text-[11px] text-slate-400">${m.desc}</div>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      document.getElementById('goal-weekly-target').addEventListener('change', (e) => {
+        if (!state.goals) state.goals = defaultGoals();
+        state.goals.weeklyTarget = parseInt(e.target.value, 10) || 3;
+        saveState();
+        renderGoalsAndStreaks();
+        showToast(`Weekly goal updated to ${state.goals.weeklyTarget} days/week.`, 'success');
+      });
+
+      document.getElementById('weight-goal-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = parseFloat(document.getElementById('goal-weight-input').value);
+        if (isNaN(val) || val <= 0) {
+          showToast('Enter a valid target weight.', 'error');
+          return;
+        }
+        if (!state.goals) state.goals = defaultGoals();
+        state.goals.targetWeightLbs = toLbs(val);
+        saveState();
+        renderGoalsAndStreaks();
+        showToast('Body weight goal saved!', 'success');
+      });
+
+      document.getElementById('lift-goal-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const exercise = document.getElementById('lift-goal-ex').value.trim();
+        const val = parseFloat(document.getElementById('lift-goal-weight').value);
+        if (!exercise || isNaN(val) || val <= 0) {
+          showToast('Enter an exercise and target weight.', 'error');
+          return;
+        }
+        if (!state.goals) state.goals = defaultGoals();
+        state.goals.liftGoals.push({
+          id: 'lg_' + Date.now(),
+          exercise,
+          targetWeightLbs: toLbs(val)
+        });
+        saveState();
+        document.getElementById('lift-goal-ex').value = '';
+        document.getElementById('lift-goal-weight').value = '';
+        renderGoalsAndStreaks();
+        showToast(`Goal set: ${exercise} → ${val} ${state.unit}!`, 'success');
+      });
+
+      // Custom Workout Presets
+      let activeLogTemplate = null;
+
+      function renderPresets() {
+        const list = document.getElementById('presets-list');
+        const templates = state.templates || [];
+        if (templates.length === 0) {
+          list.innerHTML = `<p class="text-xs text-slate-400">No presets yet. Click <strong>New Preset</strong> to save a routine like Push Day or Leg Day.</p>`;
+          return;
+        }
+        list.innerHTML = templates
+          .map(
+            (t) => `
+            <div class="inline-flex items-center rounded-xl border border-slate-700 bg-slate-800/80 pl-3 pr-1.5 py-1.5 text-xs font-medium text-slate-100 transition hover:border-blue-500/50">
+              <button type="button" data-use-preset="${t.id}" class="use-preset-btn flex items-center gap-1.5 pr-2 text-left hover:text-blue-300">
+                <i data-lucide="play" class="h-3 w-3 text-blue-400"></i>
+                <span>${escapeHtml(t.name)}</span>
+                <span class="rounded bg-slate-700 px-1.5 py-0.5 text-[10px] text-slate-300">${t.exercises.length}</span>
+              </button>
+              <button type="button" data-del-preset="${t.id}" class="del-preset-btn rounded-lg p-1 text-slate-400 hover:bg-rose-500/15 hover:text-rose-400" title="Delete preset">
+                <i data-lucide="x" class="h-3 w-3"></i>
+              </button>
+            </div>
+          `
+          )
+          .join('');
+
+        list.querySelectorAll('.use-preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-use-preset');
+            const tmpl = (state.templates || []).find((t) => t.id === id);
+            if (tmpl) openLogPresetModal(tmpl);
+          });
+        });
+
+        list.querySelectorAll('.del-preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-del-preset');
+            state.templates = (state.templates || []).filter((t) => t.id !== id);
+            saveState();
+            renderPresets();
+            showToast('Preset deleted.');
+          });
+        });
+      }
+
+      function addPresetExerciseRow(exName = '', muscle = 'Chest', setsCount = 3, reps = 8, weightDisplay = '') {
+        const container = document.getElementById('preset-exercises-container');
+        const row = document.createElement('div');
+        row.className = 'preset-ex-row rounded-xl border border-slate-700/80 bg-slate-800/60 p-3 space-y-2';
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <input type="text" list="exercise-suggestions" placeholder="Exercise name" value="${escapeHtml(exName)}" required class="preset-ex-name w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none" />
+            <select class="preset-ex-muscle rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs text-white focus:border-blue-500 focus:outline-none">
+              <option value="Chest" ${muscle === 'Chest' ? 'selected' : ''}>Chest</option>
+              <option value="Back" ${muscle === 'Back' ? 'selected' : ''}>Back</option>
+              <option value="Legs" ${muscle === 'Legs' ? 'selected' : ''}>Legs</option>
+              <option value="Shoulders" ${muscle === 'Shoulders' ? 'selected' : ''}>Shoulders</option>
+              <option value="Arms" ${muscle === 'Arms' ? 'selected' : ''}>Arms</option>
+              <option value="Core" ${muscle === 'Core' ? 'selected' : ''}>Core</option>
+              <option value="Full Body" ${muscle === 'Full Body' ? 'selected' : ''}>Full Body</option>
+            </select>
+            <button type="button" class="remove-preset-ex rounded-lg p-1 text-slate-400 hover:text-rose-400" title="Remove">
+              <i data-lucide="x" class="h-3.5 w-3.5"></i>
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="mb-0.5 block text-[10px] text-slate-400">Sets</label>
+              <input type="number" min="1" max="20" value="${setsCount}" required class="preset-ex-sets w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-white focus:border-blue-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="mb-0.5 block text-[10px] text-slate-400">Reps</label>
+              <input type="number" min="1" max="200" value="${reps}" required class="preset-ex-reps w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-white focus:border-blue-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="mb-0.5 block text-[10px] text-slate-400">Weight (${state.unit})</label>
+              <input type="number" step="0.5" min="0" placeholder="0" value="${weightDisplay}" class="preset-ex-weight w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-white focus:border-blue-500 focus:outline-none" />
+            </div>
+          </div>
+        `;
+        row.querySelector('.remove-preset-ex').addEventListener('click', () => {
+          if (container.children.length > 1) {
+            row.remove();
+          } else {
+            showToast('A preset needs at least one exercise.', 'error');
+          }
+        });
+        container.appendChild(row);
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function openPresetModal() {
+        document.getElementById('preset-name').value = '';
+        document.getElementById('preset-exercises-container').innerHTML = '';
+        addPresetExerciseRow();
+        const modal = document.getElementById('preset-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closePresetModal() {
+        const modal = document.getElementById('preset-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function openLogPresetModal(tmpl) {
+        activeLogTemplate = tmpl;
+        document.getElementById('log-preset-title').textContent = `Log "${tmpl.name}"`;
+        document.getElementById('log-preset-date').value = todayStr();
+        const container = document.getElementById('log-preset-exercises');
+        container.innerHTML = tmpl.exercises
+          .map((ex, exIdx) => {
+            const setRowsHtml = ex.sets
+              .map(
+                (s, sIdx) => `
+                <div class="lp-set-row flex items-center gap-2">
+                  <span class="w-10 text-[11px] text-slate-400">Set ${sIdx + 1}</span>
+                  <input type="number" step="0.5" min="0" value="${toDisplayWeight(s.weightLbs)}" placeholder="${state.unit}" class="lp-weight w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-white focus:border-blue-500 focus:outline-none" />
+                  <span class="text-xs text-slate-500">&times;</span>
+                  <input type="number" min="1" max="200" value="${s.reps}" placeholder="reps" class="lp-reps w-20 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-white focus:border-blue-500 focus:outline-none" />
+                </div>
+              `
+              )
+              .join('');
+            return `
+              <div class="lp-ex-block rounded-xl border border-slate-700/80 bg-slate-800/60 p-3" data-ex-idx="${exIdx}">
+                <div class="mb-2 flex items-center justify-between">
+                  <div>
+                    <span class="text-sm font-semibold text-white">${escapeHtml(ex.exercise)}</span>
+                    <span class="ml-2 rounded bg-slate-700 px-1.5 py-0.5 text-[10px] text-slate-300">${escapeHtml(ex.muscle)}</span>
+                  </div>
+                </div>
+                <div class="space-y-1.5">${setRowsHtml}</div>
+              </div>
+            `;
+          })
+          .join('');
+
+        const modal = document.getElementById('log-preset-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeLogPresetModal() {
+        const modal = document.getElementById('log-preset-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        activeLogTemplate = null;
+      }
+
+      document.getElementById('open-preset-modal-btn').addEventListener('click', openPresetModal);
+      document.getElementById('preset-modal-close').addEventListener('click', closePresetModal);
+      document.getElementById('preset-cancel-btn').addEventListener('click', closePresetModal);
+      document.getElementById('preset-add-ex-btn').addEventListener('click', () => addPresetExerciseRow());
+
+      document.getElementById('preset-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('preset-name').value.trim();
+        const rows = document.querySelectorAll('#preset-exercises-container .preset-ex-row');
+        const exercises = [];
+        rows.forEach((r) => {
+          const exName = r.querySelector('.preset-ex-name').value.trim();
+          const muscle = r.querySelector('.preset-ex-muscle').value;
+          const setsCount = parseInt(r.querySelector('.preset-ex-sets').value, 10) || 1;
+          const reps = parseInt(r.querySelector('.preset-ex-reps').value, 10) || 1;
+          const wVal = parseFloat(r.querySelector('.preset-ex-weight').value);
+          const wLbs = isNaN(wVal) || wVal < 0 ? 0 : toLbs(wVal);
+          if (exName) {
+            const sets = Array.from({ length: setsCount }, () => ({ weightLbs: wLbs, reps }));
+            exercises.push({ exercise: exName, muscle, sets });
+          }
+        });
+        if (!name || exercises.length === 0) {
+          showToast('Enter a preset name and at least one exercise.', 'error');
+          return;
+        }
+        if (!Array.isArray(state.templates)) state.templates = [];
+        state.templates.push({ id: 'tmpl_' + Date.now(), name, exercises });
+        saveState();
+        closePresetModal();
+        renderPresets();
+        showToast(`Saved preset "${name}"!`, 'success');
+      });
+
+      document.getElementById('log-preset-close').addEventListener('click', closeLogPresetModal);
+      document.getElementById('log-preset-cancel').addEventListener('click', closeLogPresetModal);
+      document.getElementById('log-preset-submit').addEventListener('click', () => {
+        if (!activeLogTemplate) return;
+        const date = document.getElementById('log-preset-date').value || todayStr();
+        const prsBefore = computePRs();
+        const prHits = [];
+        let loggedCount = 0;
+
+        const blocks = document.querySelectorAll('#log-preset-exercises .lp-ex-block');
+        blocks.forEach((block, idx) => {
+          const exDef = activeLogTemplate.exercises[idx];
+          if (!exDef) return;
+          const sets = [];
+          block.querySelectorAll('.lp-set-row').forEach((sr) => {
+            const w = parseFloat(sr.querySelector('.lp-weight').value);
+            const r = parseInt(sr.querySelector('.lp-reps').value, 10);
+            if (!isNaN(w) && w >= 0 && !isNaN(r) && r > 0) {
+              sets.push({ weightLbs: toLbs(w), reps: r });
+            }
+          });
+          if (sets.length > 0) {
+            const prevPR = prsBefore[exDef.exercise.toLowerCase()];
+            const newMaxW = Math.max(...sets.map((s) => s.weightLbs));
+            const newMax1RM = Math.max(...sets.map((s) => calcEpley1RM(s.weightLbs, s.reps)));
+            if (!prevPR || newMaxW > prevPR.bestWeightLbs || newMax1RM > prevPR.best1RMLbs) {
+              prHits.push(exDef.exercise);
+            }
+            state.workouts.push({
+              id: 'wo_' + Date.now() + '_' + idx,
+              date,
+              exercise: exDef.exercise,
+              muscle: exDef.muscle,
+              sets,
+              notes: `Preset: ${activeLogTemplate.name}`
+            });
+            loggedCount++;
+          }
+        });
+
+        if (loggedCount === 0) {
+          showToast('No valid sets to log.', 'error');
+          return;
+        }
+        state.isSampleData = false;
+        saveState();
+        closeLogPresetModal();
+        renderAll();
+        if (prHits.length > 0) {
+          showToast(`Logged ${loggedCount} exercises! New PRs: ${prHits.join(', ')}`, 'pr');
+        } else {
+          showToast(`Logged ${loggedCount} exercises from "${activeLogTemplate.name}"!`, 'success');
+        }
+      });
+
+      // Init
+      document.getElementById('wo-date').value = todayStr();
+      document.getElementById('wt-date').value = todayStr();
+      addSetRow();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

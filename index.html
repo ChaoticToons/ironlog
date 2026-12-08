@@ -101,6 +101,23 @@
   </header>
 
   <main class="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
+    <!-- Daily Workout Bible Verse -->
+    <section class="glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border-blue-500/20 bg-gradient-to-r from-slate-800/90 via-slate-800/80 to-blue-950/40 px-5 py-3.5">
+      <div class="flex items-start gap-3">
+        <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-300">
+          <i data-lucide="book-open" class="h-4 w-4"></i>
+        </div>
+        <div>
+          <p id="daily-verse-text" class="text-sm font-medium italic text-slate-100"></p>
+          <p id="daily-verse-ref" class="mt-0.5 text-xs font-semibold text-blue-300"></p>
+        </div>
+      </div>
+      <button id="next-verse-btn" type="button" class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-700 hover:text-white" title="Next verse">
+        <i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>
+        Next Verse
+      </button>
+    </section>
+
     <!-- Sample Data Banner -->
     <div id="sample-banner" class="hidden flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
       <div class="flex items-center gap-2.5">
@@ -233,6 +250,7 @@
           <div>
             <label for="wo-exercise" class="mb-1 block text-xs font-medium text-slate-300">Exercise Name</label>
             <input id="wo-exercise" type="text" list="exercise-suggestions" placeholder="e.g. Bench Press, Squat, Deadlift..." required class="w-full rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none" />
+            <p id="exercise-pr-hint" class="mt-1.5 hidden text-xs font-medium text-amber-300"></p>
             <datalist id="exercise-suggestions">
               <option value="Barbell Bench Press"></option>
               <option value="Barbell Back Squat"></option>
@@ -327,9 +345,11 @@
               <tr class="border-b border-slate-700/80 text-xs uppercase tracking-wider text-slate-400">
                 <th class="pb-3 pr-4">Exercise</th>
                 <th class="pb-3 pr-4">Muscle</th>
-                <th class="pb-3 pr-4">Heaviest Set</th>
+                <th class="pb-3 pr-4">Max Weight</th>
+                <th class="pb-3 pr-4">Max Reps</th>
+                <th class="pb-3 pr-4">Max Sets</th>
                 <th class="pb-3 pr-4">Best Est. 1RM</th>
-                <th class="pb-3 pr-4">Best Session Vol.</th>
+                <th class="pb-3 pr-4">Best Vol.</th>
                 <th class="pb-3">PR Date</th>
               </tr>
             </thead>
@@ -833,6 +853,8 @@
               muscle: wo.muscle,
               bestWeightLbs: 0,
               bestWeightReps: 0,
+              bestReps: 0,
+              bestSets: 0,
               best1RMLbs: 0,
               bestVolumeLbs: 0,
               prDate: wo.date,
@@ -844,6 +866,10 @@
           let sessionMaxW = 0;
           let sessionMax1RM = 0;
 
+          if (wo.sets.length > rec.bestSets) {
+            rec.bestSets = wo.sets.length;
+          }
+
           wo.sets.forEach((s) => {
             const vol = s.weightLbs * s.reps;
             sessionVol += vol;
@@ -851,6 +877,9 @@
             if (s.weightLbs > sessionMaxW) sessionMaxW = s.weightLbs;
             if (est1RM > sessionMax1RM) sessionMax1RM = est1RM;
 
+            if (s.reps > rec.bestReps) {
+              rec.bestReps = s.reps;
+            }
             if (s.weightLbs > rec.bestWeightLbs || (s.weightLbs === rec.bestWeightLbs && s.reps > rec.bestWeightReps)) {
               rec.bestWeightLbs = s.weightLbs;
               rec.bestWeightReps = s.reps;
@@ -886,6 +915,7 @@
         renderVolumeChart();
         renderExerciseMaxRepsChart();
         renderGoalsAndStreaks();
+        updateExercisePRHint();
         updateCalculator();
         if (window.lucide) lucide.createIcons();
       }
@@ -1039,7 +1069,7 @@
         );
 
         if (filtered.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-sm text-slate-400">No personal records found.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-sm text-slate-400">No personal records found.</td></tr>`;
         } else {
           tbody.innerHTML = filtered
             .map(
@@ -1048,6 +1078,8 @@
                 <td class="py-3 pr-4 font-semibold text-white">${escapeHtml(r.exercise)}</td>
                 <td class="py-3 pr-4"><span class="rounded-md bg-slate-800 px-2 py-0.5 text-xs text-slate-300">${escapeHtml(r.muscle)}</span></td>
                 <td class="py-3 pr-4 font-semibold text-amber-300">${toDisplayWeight(r.bestWeightLbs)} ${state.unit} &times; ${r.bestWeightReps}</td>
+                <td class="py-3 pr-4 font-semibold text-emerald-300">${r.bestReps} reps</td>
+                <td class="py-3 pr-4 font-semibold text-purple-300">${r.bestSets} sets</td>
                 <td class="py-3 pr-4 font-bold text-blue-400">${toDisplayWeight(r.best1RMLbs)} ${state.unit}</td>
                 <td class="py-3 pr-4 text-slate-300">${Math.round(toDisplayWeight(r.bestVolumeLbs)).toLocaleString()} ${state.unit}</td>
                 <td class="py-3 text-xs text-slate-400">${r.prDate}</td>
@@ -1458,12 +1490,14 @@
           return;
         }
 
-        // Check if this beats existing PR
+        // Check if this beats existing PR (weight, reps, sets, or 1RM)
         const prsBefore = computePRs();
         const prevPR = prsBefore[exercise.toLowerCase()];
         const newMaxW = Math.max(...sets.map((s) => s.weightLbs));
+        const newMaxReps = Math.max(...sets.map((s) => s.reps));
+        const newMaxSets = sets.length;
         const newMax1RM = Math.max(...sets.map((s) => calcEpley1RM(s.weightLbs, s.reps)));
-        const hitPR = !prevPR || newMaxW > prevPR.bestWeightLbs || newMax1RM > prevPR.best1RMLbs;
+        const hitPR = !prevPR || newMaxW > prevPR.bestWeightLbs || newMaxReps > prevPR.bestReps || newMaxSets > prevPR.bestSets || newMax1RM > prevPR.best1RMLbs;
 
         state.workouts.push({
           id: 'wo_' + Date.now(),
@@ -2119,10 +2153,68 @@
         }
       });
 
+      // Daily Workout Bible Quotes
+      const WORKOUT_VERSES = [
+        { text: 'I can do all things through Christ who strengthens me.', ref: 'Philippians 4:13' },
+        { text: 'But those who hope in the Lord will renew their strength. They will soar on wings like eagles; they will run and not grow weary, they will walk and not be faint.', ref: 'Isaiah 40:31' },
+        { text: 'Be strong and courageous. Do not be afraid; do not be discouraged, for the Lord your God will be with you wherever you go.', ref: 'Joshua 1:9' },
+        { text: 'Do you not know that in a race all the runners run, but only one gets the prize? Run in such a way as to get the prize.', ref: '1 Corinthians 9:24' },
+        { text: 'For God has not given us a spirit of fear, but of power and of love and of a sound mind.', ref: '2 Timothy 1:7' },
+        { text: 'Let us not become weary in doing good, for at the proper time we will reap a harvest if we do not give up.', ref: 'Galatians 6:9' },
+        { text: 'Whatever you do, work at it with all your heart, as working for the Lord, not for human masters.', ref: 'Colossians 3:23' },
+        { text: 'The Lord is my strength and my shield; my heart trusts in him, and he helps me.', ref: 'Psalm 28:7' },
+        { text: 'It is God who arms me with strength and keeps my way secure.', ref: 'Psalm 18:32' },
+        { text: 'Let us run with perseverance the race marked out for us.', ref: 'Hebrews 12:1' },
+        { text: 'If you falter in a time of trouble, how small is your strength!', ref: 'Proverbs 24:10' },
+        { text: 'The joy of the Lord is your strength.', ref: 'Nehemiah 8:10' },
+        { text: 'No discipline seems pleasant at the time, but painful. Later on, however, it produces a harvest of righteousness and peace for those who have been trained by it.', ref: 'Hebrews 12:11' },
+        { text: 'Commit to the Lord whatever you do, and he will establish your plans.', ref: 'Proverbs 16:3' }
+      ];
+
+      function getDailyVerseIndex() {
+        const now = new Date();
+        const start = new Date(now.getFullYear(), 0, 0);
+        const dayOfYear = Math.floor((now - start) / 86400000);
+        return dayOfYear % WORKOUT_VERSES.length;
+      }
+
+      let currentVerseIndex = getDailyVerseIndex();
+
+      function renderDailyVerse() {
+        const v = WORKOUT_VERSES[currentVerseIndex];
+        document.getElementById('daily-verse-text').textContent = `"${v.text}"`;
+        document.getElementById('daily-verse-ref').textContent = v.ref;
+      }
+
+      document.getElementById('next-verse-btn').addEventListener('click', () => {
+        currentVerseIndex = (currentVerseIndex + 1) % WORKOUT_VERSES.length;
+        renderDailyVerse();
+      });
+
+      function updateExercisePRHint() {
+        const val = document.getElementById('wo-exercise').value.trim().toLowerCase();
+        const hintEl = document.getElementById('exercise-pr-hint');
+        if (!val) {
+          hintEl.classList.add('hidden');
+          return;
+        }
+        const prs = computePRs();
+        const rec = prs[val];
+        if (rec) {
+          hintEl.textContent = `Saved Bests — Max Weight: ${toDisplayWeight(rec.bestWeightLbs)} ${state.unit} • Max Reps: ${rec.bestReps} • Max Sets: ${rec.bestSets}`;
+          hintEl.classList.remove('hidden');
+        } else {
+          hintEl.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('wo-exercise').addEventListener('input', updateExercisePRHint);
+
       // Init
       document.getElementById('wo-date').value = todayStr();
       document.getElementById('wt-date').value = todayStr();
       addSetRow();
+      renderDailyVerse();
       renderAll();
     })();
   </script>

@@ -61,7 +61,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight text-white sm:text-lg">IronLog</h1>
-          <p class="text-xs text-slate-400">Body Weight &amp; Gym PR Tracker</p>
+          <p data-i18n="appSubtitle" class="text-xs text-slate-400">Body Weight &amp; Gym PR Tracker</p>
         </div>
       </div>
 
@@ -70,13 +70,19 @@
         <button id="open-coach-btn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-600/20 px-2.5 py-1 text-xs font-semibold text-blue-200 transition hover:bg-blue-600/30" title="Gemini AI Coach & Settings">
           <span id="coach-status-dot" class="h-2 w-2 rounded-full bg-slate-400"></span>
           <i data-lucide="sparkles" class="h-3.5 w-3.5 text-blue-400"></i>
-          <span>AI Coach</span>
+          <span data-i18n="aiCoach">AI Coach</span>
         </button>
 
         <!-- Streak Pill -->
         <div id="header-streak-pill" class="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-300" title="Weekly Gym Streak">
           <i data-lucide="flame" class="h-3.5 w-3.5 text-amber-400"></i>
           <span id="header-streak-text">0w streak</span>
+        </div>
+
+        <!-- Language Toggle -->
+        <div class="flex items-center rounded-lg border border-slate-700 bg-slate-800 p-0.5 text-xs font-semibold" title="Language / Idioma">
+          <button id="lang-en-btn" type="button" class="rounded-md px-2 py-1 transition">EN</button>
+          <button id="lang-es-btn" type="button" class="rounded-md px-2 py-1 transition">ES</button>
         </div>
 
         <!-- Unit Toggle -->
@@ -88,20 +94,20 @@
         <!-- Export / Import / Clear -->
         <button id="export-csv-btn" type="button" title="Export CSV" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700">
           <i data-lucide="download" class="h-3.5 w-3.5"></i>
-          <span class="hidden sm:inline">Export CSV</span>
+          <span data-i18n="exportCsv" class="hidden sm:inline">Export CSV</span>
         </button>
         <button id="export-json-btn" type="button" title="Backup JSON" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700">
           <i data-lucide="save" class="h-3.5 w-3.5"></i>
-          <span class="hidden sm:inline">Backup</span>
+          <span data-i18n="backup" class="hidden sm:inline">Backup</span>
         </button>
         <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700" title="Restore JSON Backup">
           <i data-lucide="upload" class="h-3.5 w-3.5"></i>
-          <span class="hidden sm:inline">Restore</span>
+          <span data-i18n="restore" class="hidden sm:inline">Restore</span>
           <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
         </label>
         <button id="reset-data-btn" type="button" title="Clear or Reset Data" class="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20">
           <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
-          <span class="hidden sm:inline">Clear</span>
+          <span data-i18n="clear" class="hidden sm:inline">Clear</span>
         </button>
       </div>
     </div>
@@ -141,7 +147,7 @@
     <section class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       <div class="glass-card rounded-2xl p-4">
         <div class="flex items-center justify-between text-xs font-medium text-slate-400">
-          <span>Current Weight</span>
+          <span data-i18n="kpiWeight">Current Weight</span>
           <i data-lucide="scale" class="h-4 w-4 text-blue-400"></i>
         </div>
         <div class="mt-2 flex items-baseline gap-2">
@@ -152,7 +158,7 @@
 
       <div class="glass-card rounded-2xl p-4">
         <div class="flex items-center justify-between text-xs font-medium text-slate-400">
-          <span>Workouts Logged</span>
+          <span data-i18n="kpiWorkouts">Workouts Logged</span>
           <i data-lucide="calendar-check" class="h-4 w-4 text-emerald-400"></i>
         </div>
         <div class="mt-2 flex items-baseline gap-2">
@@ -163,7 +169,7 @@
 
       <div class="glass-card rounded-2xl p-4">
         <div class="flex items-center justify-between text-xs font-medium text-slate-400">
-          <span>Exercises with PRs</span>
+          <span data-i18n="kpiPRs">Exercises with PRs</span>
           <i data-lucide="trophy" class="h-4 w-4 text-amber-400"></i>
         </div>
         <div class="mt-2 flex items-baseline gap-2">
@@ -174,12 +180,12 @@
 
       <div class="glass-card rounded-2xl p-4">
         <div class="flex items-center justify-between text-xs font-medium text-slate-400">
-          <span>Total Volume</span>
+          <span data-i18n="kpiVolume">Total Volume</span>
           <i data-lucide="flame" class="h-4 w-4 text-purple-400"></i>
         </div>
         <div class="mt-2 flex items-baseline gap-2">
           <span id="kpi-volume" class="text-2xl font-bold text-white">0</span>
-          <span class="text-xs text-slate-400">all-time</span>
+          <span data-i18n="allTime" class="text-xs text-slate-400">all-time</span>
         </div>
       </div>
     </section>
@@ -234,8 +240,8 @@
           <div class="glass-card rounded-2xl p-5">
             <div class="mb-3 flex items-center justify-between">
               <div>
-                <h2 class="text-base font-bold text-white">Start Workout</h2>
-                <p class="text-xs text-slate-400">Live timer, previous sets &amp; rest countdown</p>
+                <h2 data-i18n="startWorkout" class="text-base font-bold text-white">Start Workout</h2>
+                <p data-i18n="startWorkoutSub" class="text-xs text-slate-400">Live timer, previous sets &amp; rest countdown</p>
               </div>
               <span class="rounded-full bg-blue-500/15 px-2.5 py-0.5 text-xs font-medium text-blue-300">Auto-PR</span>
             </div>
@@ -255,7 +261,7 @@
           <div class="glass-card rounded-2xl p-5">
             <div class="mb-3 flex items-center justify-between gap-2">
               <div>
-                <h2 class="text-base font-bold text-white">Workout Presets</h2>
+                <h2 data-i18n="workoutPresets" class="text-base font-bold text-white">Workout Presets</h2>
                 <p class="text-xs text-slate-400">One-tap routines for your saved workouts</p>
               </div>
               <button id="open-preset-modal-btn" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600/20 border border-blue-500/30 px-3 py-1.5 text-xs font-semibold text-blue-300 transition hover:bg-blue-600/30">
@@ -321,7 +327,7 @@
       <!-- Workout History Feed -->
       <div class="glass-card rounded-2xl p-5 lg:col-span-7">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 class="text-base font-bold text-white">Workout History</h2>
+          <h2 data-i18n="workoutHistory" class="text-base font-bold text-white">Workout History</h2>
           <div class="flex items-center gap-2">
             <div class="relative">
               <i data-lucide="search" class="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400"></i>
@@ -362,7 +368,7 @@
       <!-- PR Table -->
       <div class="glass-card rounded-2xl p-5">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 class="text-base font-bold text-white">All-Time Personal Records</h2>
+          <h2 data-i18n="allTimePRs" class="text-base font-bold text-white">All-Time Personal Records</h2>
           <input id="pr-search" type="text" placeholder="Search lifts..." class="rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none" />
         </div>
         <div class="overflow-x-auto">
@@ -390,7 +396,7 @@
       <!-- Weight Form + Stats -->
       <div class="space-y-6 lg:col-span-4">
         <div class="glass-card rounded-2xl p-5">
-          <h2 class="mb-4 text-base font-bold text-white">Log Body Weight</h2>
+          <h2 data-i18n="logBodyWeight" class="mb-4 text-base font-bold text-white">Log Body Weight</h2>
           <form id="weight-form" class="space-y-4">
             <div>
               <label for="wt-date" class="mb-1 block text-xs font-medium text-slate-300">Date</label>
@@ -446,7 +452,7 @@
         <div class="glass-card rounded-2xl p-5">
           <div class="mb-4 flex items-center justify-between">
             <div>
-              <h2 class="text-base font-bold text-white">Body Weight Trend</h2>
+              <h2 data-i18n="weightTrend" class="text-base font-bold text-white">Body Weight Trend</h2>
               <p class="text-xs text-slate-400">Daily weigh-ins with 7-entry moving average</p>
             </div>
           </div>
@@ -479,7 +485,7 @@
     <section id="panel-analytics" class="tab-panel hidden grid grid-cols-1 gap-6 lg:grid-cols-12">
       <!-- Volume Chart -->
       <div class="glass-card rounded-2xl p-5 lg:col-span-7">
-        <h2 class="mb-1 text-base font-bold text-white">Volume by Muscle Group</h2>
+        <h2 data-i18n="volByMuscle" class="mb-1 text-base font-bold text-white">Volume by Muscle Group</h2>
         <p class="mb-4 text-xs text-slate-400">Total tonnage (sets &times; reps &times; weight)</p>
         <div class="relative h-72">
           <canvas id="volume-muscle-chart"></canvas>
@@ -538,7 +544,7 @@
         <div class="glass-card rounded-2xl p-5 lg:col-span-7">
           <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-base font-bold text-white">Weekly Gym Streak</h2>
+              <h2 data-i18n="weeklyStreak" class="text-base font-bold text-white">Weekly Gym Streak</h2>
               <p class="text-xs text-slate-400">Hit your weekly workout days target to keep your streak alive</p>
             </div>
             <div class="flex items-center gap-2">
@@ -585,7 +591,7 @@
 
         <!-- Body Weight Goal Card -->
         <div class="glass-card rounded-2xl p-5 lg:col-span-5">
-          <h2 class="mb-1 text-base font-bold text-white">Body Weight Goal</h2>
+          <h2 data-i18n="weightGoal" class="mb-1 text-base font-bold text-white">Body Weight Goal</h2>
           <p class="mb-4 text-xs text-slate-400">Set a target weight to track your progress</p>
 
           <form id="weight-goal-form" class="flex items-end gap-2">
@@ -613,7 +619,7 @@
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <!-- Lift PR Goals -->
         <div class="glass-card rounded-2xl p-5 lg:col-span-6">
-          <h2 class="mb-1 text-base font-bold text-white">Lift PR Goals</h2>
+          <h2 data-i18n="liftGoals" class="mb-1 text-base font-bold text-white">Lift PR Goals</h2>
           <p class="mb-4 text-xs text-slate-400">Targets automatically update as you log heavier lifts</p>
 
           <form id="lift-goal-form" class="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-12">
@@ -868,6 +874,32 @@
     </div>
   </div>
 
+  <!-- Exercise Example & Form Guide Modal -->
+  <div id="exercise-guide-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="flex max-h-[90vh] w-full max-w-md flex-col rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <h3 id="guide-ex-title" class="text-base font-bold text-white">Exercise Guide</h3>
+          <p id="guide-ex-muscle" class="text-xs font-medium text-blue-300"></p>
+        </div>
+        <button id="guide-close-btn" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <div id="guide-ex-body" class="flex-1 space-y-3 overflow-y-auto pr-1 text-sm text-slate-200"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3">
+        <button id="guide-ai-btn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/40 bg-blue-500/15 px-3 py-2 text-xs font-semibold text-blue-200 hover:bg-blue-500/25">
+          <i data-lucide="sparkles" class="h-3.5 w-3.5 text-blue-400"></i>
+          <span id="guide-ai-btn-text">AI Form Breakdown</span>
+        </button>
+        <a id="guide-video-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-rose-500">
+          <i data-lucide="play-circle" class="h-3.5 w-3.5"></i>
+          <span id="guide-video-btn-text">Watch Video Demo</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const STORAGE_KEY = 'ironlog_fitness_data_v1';
@@ -889,6 +921,7 @@
 
       const defaultSampleData = () => ({
         unit: 'lbs',
+        lang: 'en',
         isSampleData: false,
         bannerDismissed: true,
         weights: [],
@@ -1075,6 +1108,7 @@
       }
 
       function updateUnitUI() {
+        updateLangUI();
         document.querySelectorAll('.unit-label').forEach((el) => {
           el.textContent = state.unit;
         });
@@ -1429,7 +1463,7 @@
             .map(
               (r) => `
               <tr class="hover:bg-slate-800/40">
-                <td class="py-3 pr-4 font-semibold text-white">${escapeHtml(r.exercise)}</td>
+                <td class="py-3 pr-4 font-semibold text-white"><button type="button" data-guide-ex="${escapeHtml(r.exercise)}" data-guide-muscle="${escapeHtml(r.muscle)}" class="open-ex-guide inline-flex items-center gap-1 text-left hover:text-blue-300 hover:underline">${escapeHtml(r.exercise)}</button></td>
                 <td class="py-3 pr-4"><span class="rounded-md bg-slate-800 px-2 py-0.5 text-xs text-slate-300">${escapeHtml(r.muscle)}</span></td>
                 <td class="py-3 pr-4 font-semibold text-amber-300">${toDisplayWeight(r.bestWeightLbs)} ${state.unit} &times; ${r.bestWeightReps}</td>
                 <td class="py-3 pr-4 font-semibold text-emerald-300">${r.bestReps} reps</td>
@@ -1442,6 +1476,12 @@
             )
             .join('');
         }
+
+        tbody.querySelectorAll('.open-ex-guide').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            openExerciseGuide(btn.getAttribute('data-guide-ex'), btn.getAttribute('data-guide-muscle'));
+          });
+        });
 
         // Populate lift progression dropdown
         const select = document.getElementById('pr-chart-select');
@@ -2199,13 +2239,29 @@
         showToast(`Goal set: ${exercise} → ${val} ${state.unit}!`, 'success');
       });
 
-      // Active Workout Session & Strong-Style Preset Builder
+      // Active Workout Session & Strong-Style Preset Builder (Timestamp + Persistent)
+      const ACTIVE_SESSION_STORAGE = 'ironlog_active_session_v1';
       let activeSession = null;
       let durationInterval = null;
       let restInterval = null;
       let restRemainingSec = 0;
+      let restEndAt = 0;
       let restActive = false;
       let restTarget = null;
+
+      function saveActiveSession() {
+        try {
+          if (activeSession) {
+            activeSession.restEndAt = restActive ? restEndAt : 0;
+            activeSession.restTarget = restActive ? restTarget : null;
+            localStorage.setItem(ACTIVE_SESSION_STORAGE, JSON.stringify(activeSession));
+          } else {
+            localStorage.removeItem(ACTIVE_SESSION_STORAGE);
+          }
+        } catch (e) {
+          // ignore storage errors
+        }
+      }
 
       function formatSec(sec) {
         const m = Math.floor(sec / 60);
@@ -2243,24 +2299,50 @@
         return matches.length > 0 ? matches[0].sets : [];
       }
 
-      function startRestTimer(seconds, target = null) {
-        if (restInterval) clearInterval(restInterval);
-        restRemainingSec = seconds || 120;
-        restActive = true;
-        restTarget = target;
-        updateRestTimerUI();
-        restInterval = setInterval(() => {
-          restRemainingSec -= 1;
-          if (restRemainingSec <= 0) {
-            clearInterval(restInterval);
-            restInterval = null;
+      function syncTimersFromClock() {
+        if (activeSession) {
+          const elapsed = Math.max(0, Math.floor((Date.now() - activeSession.startedAt) / 1000));
+          const durEl = document.getElementById('active-wo-duration');
+          if (durEl) durEl.textContent = formatSec(elapsed);
+        }
+        if (restActive && restEndAt > 0) {
+          const rem = Math.ceil((restEndAt - Date.now()) / 1000);
+          if (rem <= 0) {
+            if (restInterval) {
+              clearInterval(restInterval);
+              restInterval = null;
+            }
             restActive = false;
             restRemainingSec = 0;
+            restEndAt = 0;
             restTarget = null;
-            showToast('Rest timer complete — next set!', 'info');
+            saveActiveSession();
+            showToast(state.lang === 'es' ? '¡Descanso terminado — siguiente serie!' : 'Rest timer complete — next set!', 'info');
+          } else {
+            restRemainingSec = rem;
           }
           updateRestTimerUI();
-        }, 1000);
+        }
+      }
+
+      function startRestTimer(seconds, target = null, explicitEndAt = null) {
+        if (restInterval) clearInterval(restInterval);
+        const sec = seconds || 120;
+        restEndAt = explicitEndAt || (Date.now() + sec * 1000);
+        restRemainingSec = Math.max(0, Math.ceil((restEndAt - Date.now()) / 1000));
+        if (restRemainingSec <= 0) {
+          restActive = false;
+          restEndAt = 0;
+          restTarget = null;
+          saveActiveSession();
+          updateRestTimerUI();
+          return;
+        }
+        restActive = true;
+        restTarget = target;
+        saveActiveSession();
+        updateRestTimerUI();
+        restInterval = setInterval(syncTimersFromClock, 500);
       }
 
       function updateRestTimerUI() {
@@ -2292,11 +2374,26 @@
         });
       }
 
+      function mountActiveSessionUI() {
+        if (!activeSession) return;
+        document.getElementById('workout-launcher').classList.add('hidden');
+        document.getElementById('active-workout-card').classList.remove('hidden');
+        document.getElementById('active-wo-title').value = activeSession.title;
+        document.getElementById('active-wo-date').value = activeSession.date;
+
+        if (durationInterval) clearInterval(durationInterval);
+        syncTimersFromClock();
+        durationInterval = setInterval(syncTimersFromClock, 1000);
+        renderActiveWorkout();
+      }
+
       function startActiveSession(title, exercisesList) {
         activeSession = {
           title: title || getDefaultWorkoutTitle(),
           date: todayStr(),
           startedAt: Date.now(),
+          restEndAt: 0,
+          restTarget: null,
           exercises: (exercisesList || []).map((ex) => {
             const prevSets = getPreviousSetsForExercise(ex.exercise);
             return {
@@ -2311,23 +2408,30 @@
             };
           })
         };
-
-        document.getElementById('workout-launcher').classList.add('hidden');
-        document.getElementById('active-workout-card').classList.remove('hidden');
-        document.getElementById('active-wo-title').value = activeSession.title;
-        document.getElementById('active-wo-date').value = activeSession.date;
-
-        if (durationInterval) clearInterval(durationInterval);
-        document.getElementById('active-wo-duration').textContent = '0:00';
-        durationInterval = setInterval(() => {
-          if (!activeSession) return;
-          const elapsed = Math.floor((Date.now() - activeSession.startedAt) / 1000);
-          document.getElementById('active-wo-duration').textContent = formatSec(elapsed);
-        }, 1000);
-
-        renderActiveWorkout();
+        saveActiveSession();
+        mountActiveSessionUI();
         if (activeSession.exercises.length === 0) {
           openAddExerciseModal();
+        }
+      }
+
+      function restoreActiveSession() {
+        try {
+          const raw = localStorage.getItem(ACTIVE_SESSION_STORAGE);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (!saved || !Array.isArray(saved.exercises) || !saved.startedAt) return;
+          activeSession = saved;
+          mountActiveSessionUI();
+          if (saved.restEndAt && saved.restEndAt > Date.now()) {
+            startRestTimer(Math.ceil((saved.restEndAt - Date.now()) / 1000), saved.restTarget || null, saved.restEndAt);
+          } else if (saved.restEndAt && saved.restEndAt <= Date.now()) {
+            activeSession.restEndAt = 0;
+            activeSession.restTarget = null;
+            saveActiveSession();
+          }
+        } catch (e) {
+          // ignore
         }
       }
 
@@ -2342,11 +2446,20 @@
           restInterval = null;
         }
         restActive = false;
+        restRemainingSec = 0;
+        restEndAt = 0;
         restTarget = null;
+        saveActiveSession();
         updateRestTimerUI();
         document.getElementById('active-workout-card').classList.add('hidden');
         document.getElementById('workout-launcher').classList.remove('hidden');
       }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) syncTimersFromClock();
+      });
+      window.addEventListener('focus', syncTimersFromClock);
+      window.addEventListener('pageshow', syncTimersFromClock);
 
       function renderActiveWorkout() {
         const container = document.getElementById('active-wo-exercises');
@@ -2398,7 +2511,10 @@
               <div class="rounded-xl border border-slate-700/70 bg-slate-900/50 p-3.5 space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
-                    <h3 class="text-sm font-bold text-blue-400">${escapeHtml(ex.exercise)}</h3>
+                    <button type="button" data-guide-ex="${escapeHtml(ex.exercise)}" data-guide-muscle="${escapeHtml(ex.muscle)}" class="open-ex-guide inline-flex items-center gap-1.5 text-left text-sm font-bold text-blue-400 hover:text-blue-300 hover:underline" title="Tap for form example &amp; video demo">
+                      <span>${escapeHtml(ex.exercise)}</span>
+                      <i data-lucide="info" class="h-3.5 w-3.5 text-slate-400"></i>
+                    </button>
                     <span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">${escapeHtml(ex.muscle)}</span>
                   </div>
                   <button type="button" data-remove-ex="${exIdx}" class="aw-remove-ex rounded-lg p-1 text-slate-400 hover:bg-rose-500/15 hover:text-rose-400" title="Remove exercise">
@@ -2430,6 +2546,7 @@
             const exIdx = parseInt(inp.getAttribute('data-ex'), 10);
             const sIdx = parseInt(inp.getAttribute('data-set'), 10);
             activeSession.exercises[exIdx].sets[sIdx].weightVal = inp.value;
+            saveActiveSession();
           });
         });
 
@@ -2438,6 +2555,7 @@
             const exIdx = parseInt(inp.getAttribute('data-ex'), 10);
             const sIdx = parseInt(inp.getAttribute('data-set'), 10);
             activeSession.exercises[exIdx].sets[sIdx].repsVal = inp.value;
+            saveActiveSession();
           });
         });
 
@@ -2459,6 +2577,7 @@
               restTarget = null;
               updateRestTimerUI();
             }
+            saveActiveSession();
             renderActiveWorkout();
           });
         });
@@ -2469,6 +2588,7 @@
             const sIdx = parseInt(btn.getAttribute('data-set'), 10);
             if (activeSession.exercises[exIdx].sets.length > 1) {
               activeSession.exercises[exIdx].sets.splice(sIdx, 1);
+              saveActiveSession();
               renderActiveWorkout();
             } else {
               showToast('Keep at least 1 set or remove the exercise.', 'error');
@@ -2486,6 +2606,7 @@
               repsVal: last ? last.repsVal : '',
               completed: false
             });
+            saveActiveSession();
             renderActiveWorkout();
           });
         });
@@ -2497,10 +2618,17 @@
           });
         });
 
+        container.querySelectorAll('.open-ex-guide').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            openExerciseGuide(btn.getAttribute('data-guide-ex'), btn.getAttribute('data-guide-muscle'));
+          });
+        });
+
         container.querySelectorAll('.aw-remove-ex').forEach((btn) => {
           btn.addEventListener('click', () => {
             const exIdx = parseInt(btn.getAttribute('data-remove-ex'), 10);
             activeSession.exercises.splice(exIdx, 1);
+            saveActiveSession();
             renderActiveWorkout();
           });
         });
@@ -2673,6 +2801,7 @@
           restSec,
           sets: initialSets
         });
+        saveActiveSession();
         closeAddExerciseModal();
         renderActiveWorkout();
       });
@@ -2955,7 +3084,8 @@
       let currentVerseIndex = getDailyVerseIndex();
 
       function renderDailyVerse() {
-        const v = WORKOUT_VERSES[currentVerseIndex];
+        const list = state.lang === 'es' ? WORKOUT_VERSES_ES : WORKOUT_VERSES;
+        const v = list[currentVerseIndex % list.length];
         document.getElementById('daily-verse-text').textContent = `"${v.text}"`;
         document.getElementById('daily-verse-ref').textContent = v.ref;
       }
@@ -3100,7 +3230,7 @@
         try {
           const reply = await callGemini(
             prompt,
-            'You are a concise, encouraging strength & hypertrophy gym coach inside IronLog. Keep cues under 30 words, practical, and specific to weight/reps/rest.',
+            state.lang === 'es' ? 'Eres un entrenador de fuerza e hipertrofia conciso y motivador dentro de IronLog. Responde en español en menos de 30 palabras con consejos prácticos de peso, reps o descanso.' : 'You are a concise, encouraging strength & hypertrophy gym coach inside IronLog. Keep cues under 30 words, practical, and specific to weight/reps/rest.',
             false
           );
           if (activeSession && activeSession.exercises[exIdx]) {
@@ -3221,7 +3351,7 @@
         try {
           const raw = await callGemini(
             prompt,
-            'You are an expert strength coach. Return ONLY valid JSON. Pick 4 to 6 exercises with realistic weights in the user unit based on their history/PRs (or sensible starting weights if none).',
+            state.lang === 'es' ? 'Eres un entrenador experto de fuerza. Devuelve SOLO JSON válido. Escribe title y rationale en español. Elige de 4 a 6 ejercicios con pesos realistas en la unidad del usuario.' : 'You are an expert strength coach. Return ONLY valid JSON. Pick 4 to 6 exercises with realistic weights in the user unit based on their history/PRs (or sensible starting weights if none).',
             true
           );
           const plan = JSON.parse(raw);
@@ -3311,7 +3441,7 @@
         try {
           const reply = await callGemini(
             `Question: "${q}". ${activeInfo} User Fitness Context: ${ctx}`,
-            'You are a knowledgeable, practical personal trainer and strength coach inside IronLog. Keep answers concise, clear, and actionable for someone in the gym.',
+            state.lang === 'es' ? 'Eres un entrenador personal práctico y experto dentro de IronLog. Responde siempre en español de forma clara, concisa y aplicable en el gimnasio.' : 'You are a knowledgeable, practical personal trainer and strength coach inside IronLog. Keep answers concise, clear, and actionable for someone in the gym.',
             false
           );
           botBubble.textContent = reply.trim();
@@ -3322,11 +3452,304 @@
         box.scrollTop = box.scrollHeight;
       });
 
+      // Language Toggle (EN / ES)
+      const I18N = {
+        en: {
+          appSubtitle: 'Body Weight & Gym PR Tracker',
+          aiCoach: 'AI Coach',
+          exportCsv: 'Export CSV',
+          backup: 'Backup',
+          restore: 'Restore',
+          clear: 'Clear',
+          kpiWeight: 'Current Weight',
+          kpiWorkouts: 'Workouts Logged',
+          kpiPRs: 'Exercises with PRs',
+          kpiVolume: 'Total Volume',
+          allTime: 'all-time',
+          startWorkout: 'Start Workout',
+          startWorkoutSub: 'Live timer, previous sets & rest countdown',
+          workoutPresets: 'Workout Presets',
+          workoutHistory: 'Workout History',
+          allTimePRs: 'All-Time Personal Records',
+          logBodyWeight: 'Log Body Weight',
+          weightTrend: 'Body Weight Trend',
+          volByMuscle: 'Volume by Muscle Group',
+          weeklyStreak: 'Weekly Gym Streak',
+          weightGoal: 'Body Weight Goal',
+          liftGoals: 'Lift PR Goals',
+          tabWorkouts: 'Workout Log',
+          tabPRs: 'PR Board',
+          tabWeight: 'Body Weight',
+          tabAnalytics: 'Volume & Tools',
+          tabGoals: 'Streaks & Goals',
+          nextVerse: 'Next Verse',
+          startEmpty: 'Start Empty',
+          aiBuild: 'AI Build Workout',
+          newPreset: 'New Preset'
+        },
+        es: {
+          appSubtitle: 'Peso Corporal y Récords del Gimnasio',
+          aiCoach: 'Entrenador IA',
+          exportCsv: 'Exportar CSV',
+          backup: 'Respaldo',
+          restore: 'Restaurar',
+          clear: 'Borrar',
+          kpiWeight: 'Peso Actual',
+          kpiWorkouts: 'Entrenos',
+          kpiPRs: 'Ejercicios con PR',
+          kpiVolume: 'Volumen Total',
+          allTime: 'acumulado',
+          startWorkout: 'Iniciar Entreno',
+          startWorkoutSub: 'Cronómetro en vivo, series previas y descanso',
+          workoutPresets: 'Rutinas Guardadas',
+          workoutHistory: 'Historial de Entrenos',
+          allTimePRs: 'Récords Personales (PRs)',
+          logBodyWeight: 'Registrar Peso Corporal',
+          weightTrend: 'Tendencia de Peso',
+          volByMuscle: 'Volumen por Músculo',
+          weeklyStreak: 'Racha Semanal',
+          weightGoal: 'Meta de Peso',
+          liftGoals: 'Metas de Fuerza (PR)',
+          tabWorkouts: 'Entrenos',
+          tabPRs: 'Récords (PR)',
+          tabWeight: 'Peso Corporal',
+          tabAnalytics: 'Volumen y Herramientas',
+          tabGoals: 'Rachas y Metas',
+          nextVerse: 'Otro Versículo',
+          startEmpty: 'Entreno Libre',
+          aiBuild: 'Crear con IA',
+          newPreset: 'Nueva Rutina'
+        }
+      };
+
+      const WORKOUT_VERSES_ES = [
+        { text: 'Todo lo puedo en Cristo que me fortalece.', ref: 'Filipenses 4:13' },
+        { text: 'Pero los que esperan a Jehová tendrán nuevas fuerzas; levantarán alas como las águilas; correrán, y no se cansarán; caminarán, y no se fatigarán.', ref: 'Isaías 40:31' },
+        { text: 'Mira que te mando que te esfuerces y seas valiente; no temas ni desmayes, porque Jehová tu Dios estará contigo en dondequiera que vayas.', ref: 'Josué 1:9' },
+        { text: '¿No sabéis que los que corren en el estadio, todos a la verdad corren, pero uno solo se lleva el premio? Corred de tal manera que lo obtengáis.', ref: '1 Corintios 9:24' },
+        { text: 'Porque no nos ha dado Dios espíritu de cobardía, sino de poder, de amor y de dominio propio.', ref: '2 Timoteo 1:7' },
+        { text: 'No nos cansemos, pues, de hacer bien; porque a su tiempo segaremos, si no desmayamos.', ref: 'Gálatas 6:9' },
+        { text: 'Y todo lo que hagáis, hacedlo de corazón, como para el Señor y no para los hombres.', ref: 'Colosenses 3:23' },
+        { text: 'Jehová es mi fortaleza y mi escudo; en él confió mi corazón, y fui ayudado.', ref: 'Salmos 28:7' },
+        { text: 'Dios es el que me ciñe de poder, y quien hace perfecto mi camino.', ref: 'Salmos 18:32' },
+        { text: 'Corramos con paciencia la carrera que tenemos por delante.', ref: 'Hebreos 12:1' },
+        { text: 'Si fueres flojo en el día de trabajo, tu fuerza será reducida.', ref: 'Proverbios 24:10' },
+        { text: 'El gozo de Jehová es vuestra fuerza.', ref: 'Nehemías 8:10' },
+        { text: 'Es verdad que ninguna disciplina al presente parece ser causa de gozo, sino de tristeza; pero después da fruto apacible de justicia a los que en ella han sido ejercitados.', ref: 'Hebreos 12:11' },
+        { text: 'Encomienda a Jehová tus obras, y tus pensamientos serán afirmados.', ref: 'Proverbios 16:3' }
+      ];
+
+      function updateLangUI() {
+        const lang = state.lang === 'es' ? 'es' : 'en';
+        const dict = I18N[lang];
+        const enBtn = document.getElementById('lang-en-btn');
+        const esBtn = document.getElementById('lang-es-btn');
+        if (enBtn && esBtn) {
+          enBtn.className = lang === 'en' ? 'rounded-md bg-blue-600 px-2 py-1 text-white transition' : 'rounded-md px-2 py-1 text-slate-400 hover:text-white transition';
+          esBtn.className = lang === 'es' ? 'rounded-md bg-blue-600 px-2 py-1 text-white transition' : 'rounded-md px-2 py-1 text-slate-400 hover:text-white transition';
+        }
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+        const tabMap = { workouts: 'tabWorkouts', prs: 'tabPRs', weight: 'tabWeight', analytics: 'tabAnalytics', goals: 'tabGoals' };
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          const t = b.getAttribute('data-tab');
+          if (tabMap[t] && dict[tabMap[t]]) {
+            const icon = b.querySelector('i, svg');
+            b.textContent = '';
+            if (icon) b.appendChild(icon);
+            b.appendChild(document.createTextNode(' ' + dict[tabMap[t]]));
+          }
+        });
+        const nextVBtn = document.getElementById('next-verse-btn');
+        if (nextVBtn) {
+          const icon = nextVBtn.querySelector('i, svg');
+          nextVBtn.textContent = '';
+          if (icon) nextVBtn.appendChild(icon);
+          nextVBtn.appendChild(document.createTextNode(' ' + dict.nextVerse));
+        }
+        const startEmptyBtn = document.getElementById('start-empty-workout-btn');
+        if (startEmptyBtn) {
+          const icon = startEmptyBtn.querySelector('i, svg');
+          startEmptyBtn.textContent = '';
+          if (icon) startEmptyBtn.appendChild(icon);
+          startEmptyBtn.appendChild(document.createTextNode(' ' + dict.startEmpty));
+        }
+        const aiBuildBtn = document.getElementById('ai-suggest-wo-btn');
+        if (aiBuildBtn) {
+          const icon = aiBuildBtn.querySelector('i, svg');
+          aiBuildBtn.textContent = '';
+          if (icon) aiBuildBtn.appendChild(icon);
+          aiBuildBtn.appendChild(document.createTextNode(' ' + dict.aiBuild));
+        }
+        const newPresetBtn = document.getElementById('open-preset-modal-btn');
+        if (newPresetBtn) {
+          const icon = newPresetBtn.querySelector('i, svg');
+          newPresetBtn.textContent = '';
+          if (icon) newPresetBtn.appendChild(icon);
+          newPresetBtn.appendChild(document.createTextNode(' ' + dict.newPreset));
+        }
+        renderDailyVerse();
+      }
+
+      document.getElementById('lang-en-btn').addEventListener('click', () => {
+        if (state.lang !== 'en') {
+          state.lang = 'en';
+          saveState();
+          renderAll();
+        }
+      });
+      document.getElementById('lang-es-btn').addEventListener('click', () => {
+        if (state.lang !== 'es') {
+          state.lang = 'es';
+          saveState();
+          renderAll();
+        }
+      });
+
+      // Exercise Form Guide & Video Demo
+      const EXERCISE_GUIDES = {
+        bench: {
+          en: ['Retract shoulder blades into the bench and plant feet flat.', 'Lower the bar under control to mid-chest (nipple line) with elbows ~45°.', 'Drive feet into the floor and press up explosively without bouncing.'],
+          es: ['Retrae los omóplatos contra el banco y apoya bien los pies en el suelo.', 'Baja la barra controlado al pecho medio con los codos a ~45°.', 'Empuja con fuerza sin rebotar la barra en el pecho.']
+        },
+        squat: {
+          en: ['Set bar across upper traps, brace core hard before descending.', 'Break at hips and knees together; track knees over toes.', 'Hit parallel or below, then drive up keeping chest proud.'],
+          es: ['Coloca la barra en los trapecios y activa fuerte el abdomen.', 'Flexiona cadera y rodillas a la vez manteniendo las rodillas alineadas.', 'Baja al menos hasta el paralelo y sube empujando con todo el pie.']
+        },
+        deadlift: {
+          en: ['Stand with mid-foot under the bar, shins ~1 inch away.', 'Hinge at hips, grip just outside knees, pull slack out of the bar.', 'Push the floor away and lock hips through without hyperextending.'],
+          es: ['Coloca la barra sobre la mitad del pie, cerca de las espinillas.', 'Lleva la cadera atrás, agarra la barra y saca la holgura antes de jalar.', 'Empuja el suelo y extiende cadera y rodillas sin arquear de más la espalda.']
+        },
+        overhead: {
+          en: ['Grip just outside shoulders, squeeze glutes and brace abs.', 'Press straight up, tucking chin slightly so the bar clears your face.', 'Lock out overhead with biceps by your ears.'],
+          es: ['Agarra un poco más ancho que los hombros y aprieta glúteos y abdomen.', 'Empuja recto hacia arriba metiendo un poco la barbilla.', 'Bloquea arriba con los bíceps junto a las orejas.']
+        },
+        preacher: {
+          en: ['Adjust seat so armpits rest snugly at the top of the pad.', 'Lower the weight slowly until arms are nearly straight (controlled stretch).', 'Curl up smoothly squeezing biceps without lifting your elbows off the pad.'],
+          es: ['Ajusta el asiento para que las axilas queden firmes arriba del cojín.', 'Baja controlado hasta estirar casi por completo el bíceps.', 'Sube apretando el bíceps sin despegar los codos del cojín.']
+        },
+        curl: {
+          en: ['Keep elbows pinned near your sides—avoid swinging your torso.', 'Curl up with palms facing up and squeeze hard at the top.', 'Lower for 2–3 seconds to maximize tension.'],
+          es: ['Mantén los codos pegados al cuerpo sin balancear el torso.', 'Sube apretando el bíceps arriba.', 'Baja controlado en 2–3 segundos.']
+        },
+        row: {
+          en: ['Keep torso braced and spine neutral throughout the pull.', 'Pull elbows back toward your hips, squeezing shoulder blades together.', 'Control the return until your lats feel a full stretch.'],
+          es: ['Mantén la espalda recta y el abdomen firme durante todo el jalón.', 'Lleva los codos hacia atrás apretando la espalda media.', 'Controla el regreso hasta estirar bien los dorsales.']
+        },
+        pulldown: {
+          en: ['Grip slightly wider than shoulders and lean back slightly (~15°).', 'Pull the bar to your upper chest by driving elbows down.', 'Control the bar back up to full arm extension.'],
+          es: ['Agarra un poco más ancho que los hombros e inclínate levemente atrás.', 'Jala la barra al pecho superior bajando los codos.', 'Controla la subida hasta estirar los brazos por completo.']
+        },
+        legpress: {
+          en: ['Place feet shoulder-width on the sled and keep lower back flat against the pad.', 'Lower until knees reach ~90°+ without letting your hips peel off the seat.', 'Press through mid-foot/heels without snapping knees into full lock.'],
+          es: ['Coloca los pies al ancho de los hombros y la espalda baja pegada al respaldo.', 'Baja hasta ~90° o más sin despegar la cadera del asiento.', 'Empuja sin bloquear bruscamente las rodillas arriba.']
+        },
+        pushdown: {
+          en: ['Pin elbows at your sides and lean slightly forward.', 'Extend forearms down until arms are straight, flaring the rope slightly at bottom.', 'Return slowly to ~90° without letting elbows drift forward.'],
+          es: ['Pega los codos a los costados e inclínate un poco adelante.', 'Extiende hacia abajo abriendo ligeramente la cuerda al final.', 'Regresa controlado sin mover los codos hacia adelante.']
+        }
+      };
+
+      function matchBuiltInGuide(exName) {
+        const q = exName.toLowerCase();
+        if (q.includes('preacher')) return EXERCISE_GUIDES.preacher;
+        if (q.includes('bench')) return EXERCISE_GUIDES.bench;
+        if (q.includes('squat')) return EXERCISE_GUIDES.squat;
+        if (q.includes('deadlift')) return EXERCISE_GUIDES.deadlift;
+        if (q.includes('overhead') || q.includes('shoulder press')) return EXERCISE_GUIDES.overhead;
+        if (q.includes('curl')) return EXERCISE_GUIDES.curl;
+        if (q.includes('pulldown') || q.includes('pull-up') || q.includes('pullup')) return EXERCISE_GUIDES.pulldown;
+        if (q.includes('row')) return EXERCISE_GUIDES.row;
+        if (q.includes('leg press')) return EXERCISE_GUIDES.legpress;
+        if (q.includes('pushdown') || q.includes('tricep')) return EXERCISE_GUIDES.pushdown;
+        return null;
+      }
+
+      let activeGuideExercise = null;
+
+      function openExerciseGuide(exName, muscle) {
+        activeGuideExercise = { name: exName, muscle: muscle || '' };
+        const lang = state.lang === 'es' ? 'es' : 'en';
+        document.getElementById('guide-ex-title').textContent = exName;
+        document.getElementById('guide-ex-muscle').textContent = muscle || '';
+        document.getElementById('guide-ai-btn-text').textContent = lang === 'es' ? 'Guía con IA' : 'AI Form Breakdown';
+        document.getElementById('guide-video-btn-text').textContent = lang === 'es' ? 'Ver Video Demo' : 'Watch Video Demo';
+
+        const ytQuery = lang === 'es' ? `como hacer ${exName} tecnica correcta` : `${exName} proper form`;
+        document.getElementById('guide-video-link').href = `https://www.youtube.com/results?search_query=${encodeURIComponent(ytQuery)}`;
+
+        const body = document.getElementById('guide-ex-body');
+        const guide = matchBuiltInGuide(exName);
+        if (guide) {
+          const steps = guide[lang];
+          body.innerHTML = `
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">${lang === 'es' ? 'Pasos Clave' : 'Key Form Cues'}</p>
+            <ol class="list-decimal space-y-2 pl-5 text-sm text-slate-200">
+              ${steps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
+            </ol>
+          `;
+        } else {
+          body.innerHTML = `
+            <p class="text-xs text-slate-300">${lang === 'es' ? 'No hay guía rápida guardada para este ejercicio. Usa <strong>Ver Video Demo</strong> abajo o pulsa <strong>Guía con IA</strong> para obtener pasos al instante.' : 'No built-in guide saved for this custom exercise yet. Tap <strong>Watch Video Demo</strong> below or <strong>AI Form Breakdown</strong> for instant form steps.'}</p>
+          `;
+        }
+
+        const modal = document.getElementById('exercise-guide-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function closeExerciseGuide() {
+        const modal = document.getElementById('exercise-guide-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      document.getElementById('guide-close-btn').addEventListener('click', closeExerciseGuide);
+      document.getElementById('guide-ai-btn').addEventListener('click', async () => {
+        if (!activeGuideExercise) return;
+        if (!getGeminiApiKey()) {
+          closeExerciseGuide();
+          openCoachModal('settings');
+          showToast(state.lang === 'es' ? 'Guarda tu clave API de Gemini primero.' : 'Save your Gemini API key first.', 'info');
+          return;
+        }
+        const body = document.getElementById('guide-ex-body');
+        const lang = state.lang === 'es' ? 'es' : 'en';
+        body.innerHTML = `<p class="text-xs text-blue-300">${lang === 'es' ? 'Generando guía de técnica...' : 'Generating form breakdown...'}</p>`;
+        try {
+          const prompt = lang === 'es'
+            ? `Dame 3 pasos cortos de técnica correcta y 1 error común para el ejercicio "${activeGuideExercise.name}". Sé muy conciso.`
+            : `Give 3 short proper-form steps and 1 common mistake to avoid for "${activeGuideExercise.name}". Keep it very concise.`;
+          const reply = await callGemini(prompt, 'You are an expert strength coach.', false);
+          body.innerHTML = `<div class="whitespace-pre-line text-sm leading-relaxed text-slate-200">${escapeHtml(reply.trim())}</div>`;
+        } catch (err) {
+          body.innerHTML = `<p class="text-xs text-rose-300">${escapeHtml(err.message)}</p>`;
+        }
+      });
+
       // Init
       document.getElementById('wt-date').value = todayStr();
+      document.getElementById('active-wo-title').addEventListener('input', (e) => {
+        if (activeSession) {
+          activeSession.title = e.target.value;
+          saveActiveSession();
+        }
+      });
+      document.getElementById('active-wo-date').addEventListener('change', (e) => {
+        if (activeSession) {
+          activeSession.date = e.target.value;
+          saveActiveSession();
+        }
+      });
+
       renderDailyVerse();
       updateCoachStatusUI();
       renderAll();
+      restoreActiveSession();
     })();
   </script>
 </body>

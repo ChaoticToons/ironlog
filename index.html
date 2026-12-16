@@ -66,6 +66,13 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <!-- AI Coach Button -->
+        <button id="open-coach-btn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-600/20 px-2.5 py-1 text-xs font-semibold text-blue-200 transition hover:bg-blue-600/30" title="Gemini AI Coach & Settings">
+          <span id="coach-status-dot" class="h-2 w-2 rounded-full bg-slate-400"></span>
+          <i data-lucide="sparkles" class="h-3.5 w-3.5 text-blue-400"></i>
+          <span>AI Coach</span>
+        </button>
+
         <!-- Streak Pill -->
         <div id="header-streak-pill" class="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-300" title="Weekly Gym Streak">
           <i data-lucide="flame" class="h-3.5 w-3.5 text-amber-400"></i>
@@ -232,10 +239,16 @@
               </div>
               <span class="rounded-full bg-blue-500/15 px-2.5 py-0.5 text-xs font-medium text-blue-300">Auto-PR</span>
             </div>
-            <button id="start-empty-workout-btn" type="button" class="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500">
-              <i data-lucide="play" class="h-4 w-4"></i>
-              Start Empty Workout
-            </button>
+            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <button id="start-empty-workout-btn" type="button" class="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500">
+                <i data-lucide="play" class="h-4 w-4"></i>
+                Start Empty
+              </button>
+              <button id="ai-suggest-wo-btn" type="button" class="flex w-full items-center justify-center gap-2 rounded-xl border border-blue-500/40 bg-blue-500/15 px-4 py-3 text-sm font-bold text-blue-200 transition hover:bg-blue-500/25">
+                <i data-lucide="sparkles" class="h-4 w-4 text-blue-400"></i>
+                AI Build Workout
+              </button>
+            </div>
           </div>
 
           <!-- Custom Workout Presets -->
@@ -256,12 +269,18 @@
 
         <!-- Active Workout Session View -->
         <div id="active-workout-card" class="glass-card hidden rounded-2xl p-5 space-y-4">
-          <!-- Top Session Bar: Rest Timer + Finish -->
-          <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
-            <button id="rest-timer-btn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700" title="Tap to toggle or reset rest timer">
-              <i data-lucide="timer" class="h-4 w-4 text-blue-400"></i>
-              <span id="rest-timer-display">Rest 2:00</span>
-            </button>
+          <!-- Top Session Bar: Rest Timer + AI Coach Toggle + Finish -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div class="flex items-center gap-2">
+              <button id="rest-timer-btn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700" title="Tap to toggle or reset rest timer">
+                <i data-lucide="timer" class="h-4 w-4 text-blue-400"></i>
+                <span id="rest-timer-display">Rest 2:00</span>
+              </button>
+              <button id="ai-set-coach-toggle" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-700" title="Toggle automatic Gemini feedback after each set">
+                <i data-lucide="sparkles" class="h-3.5 w-3.5 text-blue-400"></i>
+                <span id="ai-set-coach-label">Set Coach: Off</span>
+              </button>
+            </div>
             <button id="finish-workout-btn" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-1.5 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400">
               <i data-lucide="check" class="h-3.5 w-3.5"></i>
               Finish
@@ -757,6 +776,95 @@
         <div id="wd-stats" class="mt-2 flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-300"></div>
       </div>
       <div id="wd-exercises" class="flex-1 space-y-4 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Gemini AI Coach Modal -->
+  <div id="coach-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="flex max-h-[90vh] w-full max-w-xl flex-col rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl">
+      <!-- Modal Header -->
+      <div class="mb-3 flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600/25 text-blue-300">
+            <i data-lucide="sparkles" class="h-4 w-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">Gemini AI Coach</h3>
+            <p id="coach-key-badge" class="text-[11px] text-slate-400">No API key saved</p>
+          </div>
+        </div>
+        <button id="coach-close-btn" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+
+      <!-- Coach Sub-Tabs -->
+      <div class="mb-4 flex items-center gap-1.5 rounded-xl bg-slate-800/80 p-1 text-xs font-semibold">
+        <button type="button" data-coach-tab="build" class="coach-tab-btn flex-1 rounded-lg bg-blue-600 px-3 py-1.5 text-white transition">Build Workout</button>
+        <button type="button" data-coach-tab="chat" class="coach-tab-btn flex-1 rounded-lg px-3 py-1.5 text-slate-300 hover:text-white transition">Ask Coach</button>
+        <button type="button" data-coach-tab="settings" class="coach-tab-btn flex-1 rounded-lg px-3 py-1.5 text-slate-300 hover:text-white transition">API Key</button>
+      </div>
+
+      <!-- View 1: Build Workout -->
+      <div id="coach-view-build" class="coach-view flex-1 space-y-4 overflow-y-auto pr-1">
+        <div>
+          <label class="mb-1.5 block text-xs font-medium text-slate-300">Pick a focus or let Gemini choose from your history</label>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-focus="Auto-pick based on my recent workouts" class="coach-focus-chip rounded-lg border border-blue-500/40 bg-blue-500/15 px-2.5 py-1 text-xs font-semibold text-blue-200 hover:bg-blue-500/25">Auto-Pick</button>
+            <button type="button" data-focus="Push (Chest, Shoulders, Triceps)" class="coach-focus-chip rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:border-blue-500">Push</button>
+            <button type="button" data-focus="Pull (Back, Biceps)" class="coach-focus-chip rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:border-blue-500">Pull</button>
+            <button type="button" data-focus="Legs (Quads, Hamstrings, Calves)" class="coach-focus-chip rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:border-blue-500">Legs</button>
+            <button type="button" data-focus="Upper Body" class="coach-focus-chip rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:border-blue-500">Upper</button>
+            <button type="button" data-focus="Full Body" class="coach-focus-chip rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:border-blue-500">Full Body</button>
+          </div>
+        </div>
+        <form id="coach-build-form" class="space-y-3">
+          <input id="coach-build-prompt" type="text" value="Auto-pick based on my recent workouts" placeholder="e.g. Push day, 45 mins, dumbbells + barbell..." class="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none" />
+          <button id="coach-build-submit" type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-500">
+            <i data-lucide="wand-2" class="h-4 w-4"></i>
+            Generate Workout Plan
+          </button>
+        </form>
+        <div id="coach-plan-result" class="hidden space-y-3 rounded-xl border border-slate-700/80 bg-slate-800/50 p-4"></div>
+      </div>
+
+      <!-- View 2: Ask Coach Chat -->
+      <div id="coach-view-chat" class="coach-view hidden flex-1 flex-col space-y-3 overflow-hidden">
+        <div id="coach-chat-messages" class="flex-1 space-y-2.5 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/50 p-3 text-sm min-h-[220px] max-h-[340px]">
+          <div class="rounded-xl bg-slate-800/80 p-3 text-xs text-slate-300">
+            Ask me anything about your lifts, form cues, exercise swaps, or progression—I can see your logged workouts, PRs, and goals.
+          </div>
+        </div>
+        <form id="coach-chat-form" class="flex gap-2">
+          <input id="coach-chat-input" type="text" required placeholder="e.g. Swap OHP for a shoulder-friendly lift..." class="flex-1 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none" />
+          <button id="coach-chat-send" type="submit" class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500">Send</button>
+        </form>
+      </div>
+
+      <!-- View 3: Local API Key Settings -->
+      <div id="coach-view-settings" class="coach-view hidden flex-1 space-y-4 overflow-y-auto pr-1">
+        <div class="rounded-xl border border-blue-500/25 bg-blue-950/25 p-3.5 text-xs text-slate-300 space-y-1.5">
+          <p class="font-semibold text-blue-200">Stored locally in this browser only</p>
+          <p>Your Gemini API key is saved only in this device's <code class="text-blue-300">localStorage</code> and is never included in JSON backups or uploaded to GitHub. Get a free key at <span class="font-semibold text-white">aistudio.google.com</span>.</p>
+        </div>
+        <form id="coach-key-form" class="space-y-3">
+          <div>
+            <label for="coach-api-key-input" class="mb-1 block text-xs font-medium text-slate-300">Gemini API Key</label>
+            <input id="coach-api-key-input" type="password" placeholder="AIza..." class="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="coach-model-select" class="mb-1 block text-xs font-medium text-slate-300">Gemini Model</label>
+            <select id="coach-model-select" class="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none">
+              <option value="gemini-2.5-flash">gemini-2.5-flash (Fast &amp; Recommended)</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro (Deeper Reasoning)</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button id="coach-key-clear" type="button" class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-500/20">Clear Key</button>
+            <button type="submit" class="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400">Save Key Locally</button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -2311,6 +2419,7 @@
                 <button type="button" data-add-set-ex="${exIdx}" class="aw-add-set w-full rounded-xl bg-slate-800 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700">
                   + Add Set (${restLbl})
                 </button>
+                ${ex.aiCue ? `<div class="rounded-xl border border-blue-500/30 bg-blue-950/40 px-3 py-2 text-xs text-blue-200"><span class="font-bold text-blue-300">Coach:</span> ${escapeHtml(ex.aiCue)}</div>` : ''}
               </div>
             `;
           })
@@ -2340,6 +2449,9 @@
             setObj.completed = !setObj.completed;
             if (setObj.completed) {
               startRestTimer(activeSession.exercises[exIdx].restSec || 120, { exIdx, sIdx });
+              if (aiSetCoachEnabled && getGeminiApiKey()) {
+                fetchPostSetCue(exIdx, sIdx);
+              }
             } else if (restActive && restTarget && restTarget.exIdx === exIdx && restTarget.sIdx === sIdx) {
               clearInterval(restInterval);
               restInterval = null;
@@ -2874,9 +2986,342 @@
 
       document.getElementById('add-ex-name').addEventListener('input', updateExercisePRHint);
 
+      // Gemini AI Coach (Local-only API key in localStorage)
+      const GEMINI_KEY_STORAGE = 'ironlog_gemini_api_key_v1';
+      const GEMINI_MODEL_STORAGE = 'ironlog_gemini_model_v1';
+      let aiSetCoachEnabled = false;
+      let generatedWorkoutPlan = null;
+
+      function getGeminiApiKey() {
+        try {
+          return localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function getGeminiModel() {
+        try {
+          return localStorage.getItem(GEMINI_MODEL_STORAGE) || 'gemini-2.5-flash';
+        } catch (e) {
+          return 'gemini-2.5-flash';
+        }
+      }
+
+      function updateCoachStatusUI() {
+        const key = getGeminiApiKey();
+        const dot = document.getElementById('coach-status-dot');
+        const badge = document.getElementById('coach-key-badge');
+        const toggleBtn = document.getElementById('ai-set-coach-toggle');
+        const toggleLbl = document.getElementById('ai-set-coach-label');
+        if (key) {
+          if (dot) dot.className = 'h-2 w-2 rounded-full bg-emerald-400';
+          if (badge) badge.textContent = `Key saved locally (${getGeminiModel()})`;
+          if (!aiSetCoachEnabled) aiSetCoachEnabled = true;
+        } else {
+          if (dot) dot.className = 'h-2 w-2 rounded-full bg-amber-400';
+          if (badge) badge.textContent = 'No API key saved — add one in API Key tab';
+          aiSetCoachEnabled = false;
+        }
+        if (toggleBtn && toggleLbl) {
+          toggleLbl.textContent = aiSetCoachEnabled ? 'Set Coach: On' : 'Set Coach: Off';
+          toggleBtn.className = aiSetCoachEnabled
+            ? 'inline-flex items-center gap-1.5 rounded-xl border border-blue-500/50 bg-blue-600/25 px-2.5 py-1.5 text-xs font-semibold text-blue-200 transition'
+            : 'inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-700';
+        }
+      }
+
+      function buildFitnessContextSummary() {
+        const prs = computePRs();
+        const prSummary = Object.values(prs)
+          .slice(0, 15)
+          .map((r) => `${r.exercise} (${r.muscle}): Max ${toDisplayWeight(r.bestWeightLbs)} ${state.unit} x ${r.bestWeightReps}, MaxReps ${r.bestReps}, MaxSets ${r.bestSets}, Est1RM ${Math.round(toDisplayWeight(r.best1RMLbs))} ${state.unit}`)
+          .join('; ');
+        const recentWo = [...state.workouts]
+          .sort((a, b) => b.date.localeCompare(a.date))
+          .slice(0, 12)
+          .map((w) => `${w.date} [${w.notes || 'Workout'}] ${w.exercise}: ${w.sets.map((s) => `${toDisplayWeight(s.weightLbs)}x${s.reps}`).join(', ')}`)
+          .join(' | ');
+        const sortedW = [...state.weights].sort((a, b) => b.date.localeCompare(a.date));
+        const currW = sortedW.length ? `${toDisplayWeight(sortedW[0].weightLbs)} ${state.unit} (${sortedW[0].date})` : 'not logged';
+        const streaks = computeStreaks();
+        return `Unit: ${state.unit}. Body Weight: ${currW}. Weekly Streak: ${streaks.currentStreak}w (${streaks.thisWeekCount}/${streaks.target} this week). PRs: ${prSummary || 'none yet'}. Recent History: ${recentWo || 'none yet'}.`;
+      }
+
+      async function callGemini(promptText, systemInstruction, jsonMode = false) {
+        const apiKey = getGeminiApiKey();
+        if (!apiKey) {
+          throw new Error('NO_KEY');
+        }
+        const model = getGeminiModel();
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const body = {
+          system_instruction: { parts: [{ text: systemInstruction }] },
+          contents: [{ role: 'user', parts: [{ text: promptText }] }]
+        };
+        if (jsonMode) {
+          body.generationConfig = { responseMimeType: 'application/json' };
+        }
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error((errData.error && errData.error.message) || `HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        const textOut = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+        if (!textOut) throw new Error('Empty response from Gemini');
+        return textOut;
+      }
+
+      async function fetchPostSetCue(exIdx, sIdx) {
+        if (!activeSession || !activeSession.exercises[exIdx]) return;
+        const ex = activeSession.exercises[exIdx];
+        const setObj = ex.sets[sIdx];
+        if (!setObj) return;
+        ex.aiCue = 'Coach is reviewing your set...';
+        renderActiveWorkout();
+
+        const prevSets = getPreviousSetsForExercise(ex.exercise);
+        const prevStr = prevSets.length ? prevSets.map((s, i) => `Set ${i + 1}: ${toDisplayWeight(s.weightLbs)} ${state.unit} x ${s.reps}`).join(', ') : 'No previous session';
+        const prs = computePRs();
+        const rec = prs[ex.exercise.trim().toLowerCase()];
+        const prStr = rec ? `Max Weight ${toDisplayWeight(rec.bestWeightLbs)} ${state.unit}, Max Reps ${rec.bestReps}` : 'First time logging';
+
+        const prompt = `Exercise: ${ex.exercise} (${ex.muscle}). Just completed Set ${sIdx + 1}: ${setObj.weightVal || 0} ${state.unit} x ${setObj.repsVal || 0} reps. Total sets planned: ${ex.sets.length}. Previous session: ${prevStr}. PRs: ${prStr}. Give a concise 1-2 sentence gym coaching cue for the next set (or wrap-up if last set).`;
+
+        try {
+          const reply = await callGemini(
+            prompt,
+            'You are a concise, encouraging strength & hypertrophy gym coach inside IronLog. Keep cues under 30 words, practical, and specific to weight/reps/rest.',
+            false
+          );
+          if (activeSession && activeSession.exercises[exIdx]) {
+            activeSession.exercises[exIdx].aiCue = reply.trim();
+            renderActiveWorkout();
+          }
+        } catch (err) {
+          if (activeSession && activeSession.exercises[exIdx]) {
+            activeSession.exercises[exIdx].aiCue = err.message === 'NO_KEY' ? 'Add your Gemini API key in AI Coach to enable live set cues.' : `Coach unavailable: ${err.message}`;
+            renderActiveWorkout();
+          }
+        }
+      }
+
+      function switchCoachTab(tabName) {
+        document.querySelectorAll('.coach-tab-btn').forEach((b) => {
+          const active = b.getAttribute('data-coach-tab') === tabName;
+          b.className = active
+            ? 'coach-tab-btn flex-1 rounded-lg bg-blue-600 px-3 py-1.5 text-white transition'
+            : 'coach-tab-btn flex-1 rounded-lg px-3 py-1.5 text-slate-300 hover:text-white transition';
+        });
+        document.querySelectorAll('.coach-view').forEach((v) => v.classList.add('hidden'));
+        const target = document.getElementById(`coach-view-${tabName}`);
+        if (target) {
+          target.classList.remove('hidden');
+          if (tabName === 'chat') target.classList.add('flex');
+        }
+      }
+
+      function openCoachModal(defaultTab = 'build') {
+        document.getElementById('coach-api-key-input').value = getGeminiApiKey();
+        document.getElementById('coach-model-select').value = getGeminiModel();
+        updateCoachStatusUI();
+        switchCoachTab(getGeminiApiKey() ? defaultTab : 'settings');
+        const modal = document.getElementById('coach-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function closeCoachModal() {
+        const modal = document.getElementById('coach-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      document.getElementById('open-coach-btn').addEventListener('click', () => openCoachModal('build'));
+      document.getElementById('ai-suggest-wo-btn').addEventListener('click', () => openCoachModal('build'));
+      document.getElementById('coach-close-btn').addEventListener('click', closeCoachModal);
+      document.querySelectorAll('.coach-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchCoachTab(btn.getAttribute('data-coach-tab')));
+      });
+
+      document.getElementById('ai-set-coach-toggle').addEventListener('click', () => {
+        if (!getGeminiApiKey()) {
+          openCoachModal('settings');
+          showToast('Add your Gemini API key first to enable Set Coach.', 'info');
+          return;
+        }
+        aiSetCoachEnabled = !aiSetCoachEnabled;
+        updateCoachStatusUI();
+      });
+
+      document.querySelectorAll('.coach-focus-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          document.getElementById('coach-build-prompt').value = chip.getAttribute('data-focus');
+        });
+      });
+
+      document.getElementById('coach-key-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const key = document.getElementById('coach-api-key-input').value.trim();
+        const model = document.getElementById('coach-model-select').value;
+        try {
+          if (key) {
+            localStorage.setItem(GEMINI_KEY_STORAGE, key);
+          } else {
+            localStorage.removeItem(GEMINI_KEY_STORAGE);
+          }
+          localStorage.setItem(GEMINI_MODEL_STORAGE, model);
+        } catch (err) {
+          // ignore
+        }
+        updateCoachStatusUI();
+        showToast(key ? 'Gemini API key saved locally!' : 'API key cleared.', 'success');
+        if (key) switchCoachTab('build');
+      });
+
+      document.getElementById('coach-key-clear').addEventListener('click', () => {
+        try {
+          localStorage.removeItem(GEMINI_KEY_STORAGE);
+        } catch (err) {
+          // ignore
+        }
+        document.getElementById('coach-api-key-input').value = '';
+        updateCoachStatusUI();
+        showToast('API key removed from this browser.');
+      });
+
+      document.getElementById('coach-build-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!getGeminiApiKey()) {
+          switchCoachTab('settings');
+          showToast('Save your Gemini API key first.', 'error');
+          return;
+        }
+        const focus = document.getElementById('coach-build-prompt').value.trim() || 'Balanced workout';
+        const btn = document.getElementById('coach-build-submit');
+        const resBox = document.getElementById('coach-plan-result');
+        btn.disabled = true;
+        btn.textContent = 'Building Plan...';
+        resBox.classList.remove('hidden');
+        resBox.innerHTML = `<p class="text-xs text-slate-300">Analyzing your history and PRs...</p>`;
+
+        const ctx = buildFitnessContextSummary();
+        const prompt = `User request: "${focus}". Context: ${ctx}. Return JSON matching: {"title": "string", "rationale": "1-2 sentence explanation", "exercises": [{"exercise": "string", "muscle": "Chest|Back|Legs|Shoulders|Arms|Core|Full Body", "restSec": 120, "sets": [{"weight": number_in_${state.unit}, "reps": number}]}]}`;
+
+        try {
+          const raw = await callGemini(
+            prompt,
+            'You are an expert strength coach. Return ONLY valid JSON. Pick 4 to 6 exercises with realistic weights in the user unit based on their history/PRs (or sensible starting weights if none).',
+            true
+          );
+          const plan = JSON.parse(raw);
+          if (!plan || !Array.isArray(plan.exercises) || plan.exercises.length === 0) {
+            throw new Error('Could not parse workout exercises.');
+          }
+          generatedWorkoutPlan = plan;
+          const exHtml = plan.exercises
+            .map(
+              (ex) => `
+              <div class="flex items-center justify-between rounded-lg bg-slate-900/70 px-3 py-2 text-xs">
+                <div>
+                  <span class="font-semibold text-white">${escapeHtml(ex.exercise)}</span>
+                  <span class="ml-1.5 text-[10px] text-slate-400">${escapeHtml(ex.muscle || '')}</span>
+                </div>
+                <span class="text-slate-300">${ex.sets.length} sets &bull; ${ex.sets[0] ? `${ex.sets[0].weight} ${state.unit} × ${ex.sets[0].reps}` : ''}</span>
+              </div>
+            `
+            )
+            .join('');
+
+          resBox.innerHTML = `
+            <div>
+              <h4 class="text-sm font-bold text-white">${escapeHtml(plan.title || 'Suggested Workout')}</h4>
+              <p class="mt-0.5 text-xs text-slate-300">${escapeHtml(plan.rationale || '')}</p>
+            </div>
+            <div class="space-y-1.5">${exHtml}</div>
+            <button id="coach-start-plan-btn" type="button" class="flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400">
+              <i data-lucide="play" class="h-3.5 w-3.5"></i>
+              Start This Workout
+            </button>
+          `;
+          if (window.lucide) lucide.createIcons();
+
+          document.getElementById('coach-start-plan-btn').addEventListener('click', () => {
+            if (!generatedWorkoutPlan) return;
+            const formatted = generatedWorkoutPlan.exercises.map((ex) => ({
+              exercise: ex.exercise,
+              muscle: ex.muscle || 'Full Body',
+              restSec: ex.restSec || 120,
+              sets: (ex.sets || []).map((s) => ({
+                weightLbs: toLbs(s.weight || 0),
+                reps: s.reps || 8
+              }))
+            }));
+            closeCoachModal();
+            startActiveSession(generatedWorkoutPlan.title || 'AI Workout', formatted);
+          });
+        } catch (err) {
+          resBox.innerHTML = `<p class="text-xs text-rose-300">Error: ${escapeHtml(err.message)}</p>`;
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i data-lucide="wand-2" class="h-4 w-4"></i> Generate Workout Plan';
+          if (window.lucide) lucide.createIcons();
+        }
+      });
+
+      document.getElementById('coach-chat-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!getGeminiApiKey()) {
+          switchCoachTab('settings');
+          showToast('Save your Gemini API key first.', 'error');
+          return;
+        }
+        const input = document.getElementById('coach-chat-input');
+        const q = input.value.trim();
+        if (!q) return;
+        input.value = '';
+
+        const box = document.getElementById('coach-chat-messages');
+        const userBubble = document.createElement('div');
+        userBubble.className = 'ml-auto max-w-[85%] rounded-xl bg-blue-600 px-3 py-2 text-xs text-white';
+        userBubble.textContent = q;
+        box.appendChild(userBubble);
+
+        const botBubble = document.createElement('div');
+        botBubble.className = 'mr-auto max-w-[90%] rounded-xl bg-slate-800 px-3 py-2 text-xs text-slate-200';
+        botBubble.textContent = 'Thinking...';
+        box.appendChild(botBubble);
+        box.scrollTop = box.scrollHeight;
+
+        const activeInfo = activeSession
+          ? `Active Workout: ${activeSession.title} (${activeSession.exercises.map((ex) => `${ex.exercise}: ${ex.sets.filter((s) => s.completed).length}/${ex.sets.length} sets done`).join(', ')}).`
+          : '';
+        const ctx = buildFitnessContextSummary();
+
+        try {
+          const reply = await callGemini(
+            `Question: "${q}". ${activeInfo} User Fitness Context: ${ctx}`,
+            'You are a knowledgeable, practical personal trainer and strength coach inside IronLog. Keep answers concise, clear, and actionable for someone in the gym.',
+            false
+          );
+          botBubble.textContent = reply.trim();
+        } catch (err) {
+          botBubble.textContent = `Error: ${err.message}`;
+          botBubble.classList.add('text-rose-300');
+        }
+        box.scrollTop = box.scrollHeight;
+      });
+
       // Init
       document.getElementById('wt-date').value = todayStr();
       renderDailyVerse();
+      updateCoachStatusUI();
       renderAll();
     })();
   </script>
